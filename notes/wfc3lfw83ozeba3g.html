@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静态分析Java反射 · 月笔记</title>
+<meta name="description" content="前言 在如今Java反射已经被广泛用于各种应用程序和框架中。它允许软件系统再运行时检查和更改其类、接口、方法和字段的行为，从而使应用可以适应动态变化的运行时环境。但是这种动态的语言特性会给静态分析带来巨大的困难，因为反射在行为逻辑上十分复杂，难以进行静态预测。现有的静态分析工具往往会忽略反射或者进行部分处理，从而导致遗漏掉重要的行为。因此…">
+<meta property="og:title" content="静态分析Java反射 · 月笔记">
+<meta property="og:description" content="前言 在如今Java反射已经被广泛用于各种应用程序和框架中。它允许软件系统再运行时检查和更改其类、接口、方法和字段的行为，从而使应用可以适应动态变化的运行时环境。但是这种动态的语言特性会给静态分析带来巨大的困难，因为反射在行为逻辑上十分复杂，难以进行静态预测。现有的静态分析工具往往会忽略反射或者进行部分处理，从而导致遗漏掉重要的行为。因此…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/wfc3lfw83ozeba3g.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/wfc3lfw83ozeba3g.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=运行时安全">运行时安全</a>
+      <span>/</span><span class="crumb-current">运行时安全 / 反射 / 反射分析</span>
+    </nav>
+    <h1>静态分析Java反射</h1>
+    <div class="article-meta">
+      <span>2026-05-30</span><span class="dot">·</span>
+      <span>3573 字</span><span class="dot">·</span>
+      <span>约 8 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/wfc3lfw83ozeba3g" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="前言">前言<a class="anchor" href="#前言" aria-hidden="true">#</a></h1>
+<p>在如今Java反射已经被广泛用于各种应用程序和框架中。它允许软件系统再运行时检查和更改其类、接口、方法和字段的行为，从而使应用可以适应动态变化的运行时环境。但是这种动态的语言特性会给静态分析带来巨大的困难，因为反射在行为逻辑上十分复杂，难以进行静态预测。现有的静态分析工具往往会忽略反射或者进行部分处理，从而导致遗漏掉重要的行为。因此，改进甚至实现静态反射分析可以带来显著的益处。</p>
+<h1 id="反射分析">反射分析<a class="anchor" href="#反射分析" aria-hidden="true">#</a></h1>
+<h2 id="反射分析的难点">反射分析的难点<a class="anchor" href="#反射分析的难点" aria-hidden="true">#</a></h2>
+<p>开发有效的反射分析依旧是一个棘手的问题，原因有以下几点：</p>
+<ul><li>Java反射的API是非常庞大的，并且在Java程序中的常见用法也很复杂。不仅如此，目前Java应用往往会大量使用框架，例如spring。spring的注解机制大量使用了反射概念，静态分析工具必须理解Spring的容器机制才可能分析出调用链</li><li>反射的动态行为主要是字符串参数指定的，例如Class.forName。这些字符串通过是静态未知的(被加密混淆，从配置文件读取甚至是从互联网中读取)，这是不可判定的</li><li>Java程序中的反射代码不能单独的进行分析。为了充分解析反射调用，反射分析通常与指针分析相互依赖的工作，两者既是对方的生产者又是消费者</li></ul>
+<p>在先前，反射主要依赖与字符串分析，尤其实在反射调用的字符串参数为字符串常量时，以解析反射目标、即反射访问的方法或字段。</p>
+<font style="color:rgb(0,0,0);">目前，许多Java静态分析工具，例如Soot、Wala、Chord和Doop，仍然采用这种主流方法。然而，字符串分析在许多字符串参数未知的情况下会失效，导致其可靠性有限。</font>
+<font style="color:rgb(0,0,0);"></font>
+<p><strong>&lt;font style="color:rgb(0,0,0);"&gt;任何反射分析都不可避免的需要再可靠性、精确性、可拓展性和自动化之间做出权衡&lt;/font&gt;</strong></p>
+<font style="color:rgb(0,0,0);"></font>
+<h2 id="ltfont-stylecolorrgb000gt为什么不进行动态分析呢ltfontgt">&lt;font style="color:rgb(0,0,0);"&gt;为什么不进行动态分析呢&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb000gt为什么不进行动态分析呢ltfontgt" aria-hidden="true">#</a></h2>
+<font style="color:rgb(0,0,0);">我们都知道审计分析分为静态和动态，而反射这个行为正是动态的，那么我们为什么不在运行时去动态的分析反射行为呢？</font>
+<p>答案有以下几点：</p>
+<ul><li>动态分析是有局限性的：如果反射逻辑隐藏在一个只有在特定条件下才会触发的逻辑中时，动态分析是不会触发这段代码的</li><li>在审计中，我们不能等攻击真正触发了才去分析它，我们需要再项目上线前就通过静态分析去扫描出所有可能存在问题</li><li>项目编译需要将所有可能要用到的代码都一起打包的，如果程序中写入了<strong>Class.forName(variable).newInstance()</strong>，在编译时我们无法准确的确定具体需要哪个类，我们需要通过静态分析推断出可能需要的类</li><li>动态分析的性能开销太大了，在追求高性能的场景中，长期开启动态分析监控是不现实的</li><li>而且往往我们拿到的只有jar包或者部分项目代码，在这种情况下我们是无法部署成功项目的，动态分析也就无法实现了</li></ul>
+<h2 id="ai对反射分析的作用">AI对反射分析的作用<a class="anchor" href="#ai对反射分析的作用" aria-hidden="true">#</a></h2>
+<p>有人可能会说目前是AI时代，AI可以帮助我们去静态分析反射。</p>
+<p>是的，在程序分析领域，AI是可以给我们的分析工作提供非常大的帮助。传统的静态分析是有局限性的，如果不能百分百确定反射指向的目标，它就只能放弃。而AI可以根据项目背景、配置文件、上下文信息等等去猜测反射指向的类。</p>
+<p>我们在使用CodeQL、tabby等工具的时候往往最痛苦的就是编写查询代码去建立Sink\Souce模型，而AI可以自动识别出哪些方法包含反射调用、哪些方法会执行系统命令。这极大的减少了人工配置的工作量</p>
+<p>AI的优势就是白盒分析，可以通过语义分析去更好的预测代码的执行逻辑</p>
+<p>但是目前的AI也是有局限性的：</p>
+<ul><li>AI会产生幻觉，AI 可能会言之凿凿地告诉你一个反射目标，但那个目标在实际代码里根本不存在。这会导致误报。</li><li>我们需要的是 100% 的准确，而 AI 只能给出 95% 的概率。</li><li>Java 项目往往非常庞大，LLM 很难一次性“看全”整个项目的类继承体系。这会消耗大量的Token</li></ul>
+<h2 id="solar">Solar<a class="anchor" href="#solar" aria-hidden="true">#</a></h2>
+<p>Solar反射分析(基于可靠性的反射分析)可以在实践中有效的解决Java反射问题。</p>
+<p>Solar的优势：</p>
+<ul><li>Solar可以产生更可靠的的结果。此外，当满足一些合理的假设时，Solar的可靠性是可以推断的</li><li>Solar可以准确的识别出程序中反射分析不合理或者不准确的部分，使用户能够了解其分析结果的准确性</li><li>Solar允许用户通过轻量级注解来给工具提醒，纠正分析时的错误</li></ul>
+<p>但Solar也是有局限性的：</p>
+<ul><li><strong>处理“脏数据”</strong>：现代 Java 应用充满了动态性（如 Groovy 脚本、复杂的序列化、大量的 Spring 注解）。传统分析（SOLAR）需要写海量的规则，而 AI 只需要“看一遍”就能理解。</li><li><strong>响应速度</strong>：SOLAR 需要对整个项目进行全局建模，在大规模微服务面前，分析速度可能跟不上 CI/CD 的节奏。而基于 AI 的轻量级扫描（如扫描代码片段）要快得多。</li></ul>
+<p>所以我们可以通过AI提供直觉和思路，Solar提供证据，验证结果的准确性。</p>
+<h2 id="目标">目标<a class="anchor" href="#目标" aria-hidden="true">#</a></h2>
+<p>Solar已经是2019年的老古董了，我们没有必要去深入学习它的源码之类的，并且Solar已经升级成了更强到的Tai-e。我们需要了解学习的是Solar引出的思想：</p>
+<ul><li>solar引出了如何从一个模糊的、不确定的状态（反射调用不知道是谁），通过不断的逻辑约束，最终锁定目标。</li><li>SOLAR 提供了一套极其严密的<strong>测试集和评估准则，我们可以利用Solar的结果去辅助训练大模型</strong></li><li><strong>AI幻觉泛滥，需要一个标准去保准AI分析的结果是准确的、可信的</strong></li></ul>
+<hr class="rule">
+<h1 id="理解java反射">理解Java反射<a class="anchor" href="#理解java反射" aria-hidden="true">#</a></h1>
+<p>在去深入了解反射分析之前，我们需要了解Java反射的概念、用途、设计思路以及具体的实现。</p>
+<p>在理解了Java反射的基本机制，理解其核心API设计之后，我们才可以更好去学习如何去审计反射</p>
+<h2 id="概念">概念<a class="anchor" href="#概念" aria-hidden="true">#</a></h2>
+<p>人具有内省和认识自身本质的一种能力，对象也可以被赋予这种自我意识的能力</p>
+<p>“改变自身行为和状态“，这使得对象可以检查自身并利用元系统信息来确定下一步该做什么</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780126394436-d89fe94f-2958-4ab7-9e3f-d110af7c43aa.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>当我们能够让程序具有这种反思能力的时候，反思型程序也将允许程序观察和修改自身行为的属性</p>
+<h3 id="计算反射">计算反射<a class="anchor" href="#计算反射" aria-hidden="true">#</a></h3>
+<p>计算反射是指一个计算系统能够<strong>观察（Observe）</strong>并<strong>修改（Modify）</strong>其自身的结构和行为的能力。</p>
+<p>如果一个计算系统S满足以下条件，则称其为也是一个反射系统：</p>
+<ul><li>系统S有其自己的表示，称其为自我表示或元系统，通常是一种需要校验和处理的数据</li><li>系统S及其自我表示之间存在因果关系，表示的改变会导致系统S的改变，反之亦然。</li></ul>
+<h3 id="反射能力">反射能力<a class="anchor" href="#反射能力" aria-hidden="true">#</a></h3>
+<p>反射是指程序在运行时检查和修改自身结构的行为的能力。因此，它赋予程序自我意识和自我适应的能力。这两种反射能力被称之为内省和干预。</p>
+<ul><li>内省能力<ul><li>程序在运行时查看自己的状态和结构</li></ul></li><li>干预能力<ul><li>程序在运行时修改自己的状态、结构或者改变执行逻辑</li></ul></li></ul>
+<h3 id="java反射">Java反射<a class="anchor" href="#java反射" aria-hidden="true">#</a></h3>
+<p>Java并没有实现全部的反射能力，仅支持内省和非常有限的干预。</p>
+<p>在Java中反射内省的元对象就是java.lang.Class. 每一个类运行时的Class对象就是它的元对象，它存储了该类的所有的元数据。</p>
+<h4 id="反射api">反射API<a class="anchor" href="#反射api" aria-hidden="true">#</a></h4>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780127572177-4b63a787-52a0-497c-b793-392478f7a9e9.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>在反射分析中，我们关注的是反射是如何影响程序中控制流和数据流信息。</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780127731406-1b74872b-fb84-4173-969b-7cabd188fd14.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>看例图，如果我们无法对第6行反射调用的方法进行静态分析，那么从该调用点到其他方法调用的控制流及从obj和a到其他参数传递的数据流就都会缺失。因此，我们应该重点关注Java反射API中印象指针分析的部分</p>
+<p>指针分析也就做指向分析，用于分析一个变量在运行时可能指向内存中的哪些对象。</p>
+<p>我们可以将Java反射API中的方法分为三类，我们只需要关注影响指针的方法即可：</p>
+<ul><li>类检索方法<ul><li>用于创建Class对象，例如forName()</li></ul></li><li>成员检索方法<ul><li>用于内省并检索成员元对象，例如getMethod()</li></ul></li><li>反射动作方法<ul><li>反射性的影响程序中的指针信息，可以用于创建对象、调用方法、访问和修改字段等，例如newInstance</li></ul></li></ul>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="ufkxs0eow0ewh0n5.html"><span>← 更新一篇</span><b>Kryo反序列化</b></a><a class="pager-item next" href="bgbuy2dfggl41ud5.html"><span>更早一篇 →</span><b>JVM入门</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#反射分析的难点">反射分析的难点</a></li><li class="toc-l2"><a href="#ltfont-stylecolorrgb000gt为什么不进行动态分析呢ltfontgt">&amp;lt;font style=&quot;color:rgb(0,0,0);&quot;&amp;gt;为什么不进行动态分析呢&amp;lt;/font&amp;gt;</a></li><li class="toc-l2"><a href="#ai对反射分析的作用">AI对反射分析的作用</a></li><li class="toc-l2"><a href="#solar">Solar</a></li><li class="toc-l2"><a href="#目标">目标</a></li><li class="toc-l2"><a href="#概念">概念</a></li><li class="toc-l3"><a href="#计算反射">计算反射</a></li><li class="toc-l3"><a href="#反射能力">反射能力</a></li><li class="toc-l3"><a href="#java反射">Java反射</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

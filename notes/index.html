@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全部笔记 · 月笔记</title>
+<meta name="description" content="月笔记 的全部笔记归档，共 84 篇。">
+<meta property="og:title" content="全部笔记 · 月笔记">
+<meta property="og:description" content="月笔记 的全部笔记归档，共 84 篇。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/index.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/index.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<section class="page-head">
+  <p class="eyebrow">archive</p>
+  <h1>全部笔记</h1>
+  <p class="lede">共 <b>84</b> 篇 · 同步自语雀知识库 · 按更新时间排序</p>
+  <div class="paws paws-page" aria-hidden="true"><svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.6" ry="4.8" fill="currentColor"/><ellipse cx="6" cy="9.4" rx="2.5" ry="3" fill="currentColor"/><ellipse cx="10.4" cy="6.4" rx="2.4" ry="2.9" fill="currentColor"/><ellipse cx="15.6" cy="6.4" rx="2.4" ry="2.9" fill="currentColor"/><ellipse cx="20" cy="9.4" rx="2.5" ry="3" fill="currentColor"/></svg><svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.6" ry="4.8" fill="currentColor"/><ellipse cx="6" cy="9.4" rx="2.5" ry="3" fill="currentColor"/><ellipse cx="10.4" cy="6.4" rx="2.4" ry="2.9" fill="currentColor"/><ellipse cx="15.6" cy="6.4" rx="2.4" ry="2.9" fill="currentColor"/><ellipse cx="20" cy="9.4" rx="2.5" ry="3" fill="currentColor"/></svg><svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="5.6" ry="4.8" fill="currentColor"/><ellipse cx="6" cy="9.4" rx="2.5" ry="3" fill="currentColor"/><ellipse cx="10.4" cy="6.4" rx="2.4" ry="2.9" fill="currentColor"/><ellipse cx="15.6" cy="6.4" rx="2.4" ry="2.9" fill="currentColor"/><ellipse cx="20" cy="9.4" rx="2.5" ry="3" fill="currentColor"/></svg></div>
+</section>
+
+<section class="archive">
+  <div class="filters">
+    <div class="search-inline">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="noteSearch" type="search" placeholder="筛选标题或分类…" autocomplete="off">
+      <span class="result-count" id="noteCount">84 篇</span>
+    </div>
+    <div class="chips"><button class="chip active" data-filter="*">全部 <em>84</em></button><button class="chip" data-filter="漏洞研究">漏洞研究 <em>31</em></button><button class="chip" data-filter="运行时安全">运行时安全 <em>18</em></button><button class="chip" data-filter="代码审计">代码审计 <em>12</em></button><button class="chip" data-filter="安全开发">安全开发 <em>6</em></button><button class="chip" data-filter="工具">工具 <em>4</em></button><button class="chip" data-filter="资源集合">资源集合 <em>3</em></button><button class="chip" data-filter="总览">总览 <em>2</em></button><button class="chip" data-filter="渗透">渗透 <em>2</em></button><button class="chip" data-filter="议题学习">议题学习 <em>2</em></button><button class="chip" data-filter="JavaSecExpToolKit">JavaSecExpToolKit <em>1</em></button><button class="chip" data-filter="WP">WP <em>1</em></button><button class="chip" data-filter="密码学">密码学 <em>1</em></button><button class="chip" data-filter="开发tips">开发tips <em>1</em></button></div>
+  </div>
+  <div class="note-list" id="noteList">
+    <a class="note-row" href="rhfbiq74biofpicq.html" data-cat="代码审计" data-title="零散记录">
+  <span class="nr-date">11-28</span>
+  <span class="nr-main">
+    <span class="nr-title">零散记录</span>
+    <span class="nr-cat">代码审计</span>
+  </span>
+  <span class="nr-words">104 字</span>
+</a><a class="note-row" href="3462cf7781bac1cfac12668cdfaa788c.html" data-cat="渗透" data-title="web安全">
+  <span class="nr-date">11-27</span>
+  <span class="nr-main">
+    <span class="nr-title">web安全</span>
+    <span class="nr-cat">渗透</span>
+  </span>
+  <span class="nr-words">17.5 万字</span>
+</a><a class="note-row" href="zz7e0a9mo51m21px.html" data-cat="渗透" data-title="渗透小计">
+  <span class="nr-date">11-27</span>
+  <span class="nr-main">
+    <span class="nr-title">渗透小计</span>
+    <span class="nr-cat">渗透</span>
+  </span>
+  <span class="nr-words">1071 字</span>
+</a><a class="note-row" href="xbvazk6qbqhy31eh.html" data-cat="运行时安全" data-title="java反射">
+  <span class="nr-date">10-10</span>
+  <span class="nr-main">
+    <span class="nr-title">Java反射</span>
+    <span class="nr-cat">运行时安全 / 反射</span>
+  </span>
+  <span class="nr-words">2.2 万字</span>
+</a><a class="note-row" href="gbsy9f3xe9lunxwi.html" data-cat="漏洞研究" data-title="jdbc反序列化如何在实战中进行决策以及利用">
+  <span class="nr-date">09-28</span>
+  <span class="nr-main">
+    <span class="nr-title">JDBC反序列化如何在实战中进行决策以及利用</span>
+    <span class="nr-cat">漏洞研究 / 组件 / jdbc</span>
+  </span>
+  <span class="nr-words">2.0 万字</span>
+</a><a class="note-row" href="lkg2wy9dfbg11upe.html" data-cat="JavaSecExpToolKit" data-title="开发文档">
+  <span class="nr-date">09-23</span>
+  <span class="nr-main">
+    <span class="nr-title">开发文档</span>
+    <span class="nr-cat">JavaSecExpToolKit</span>
+  </span>
+  <span class="nr-words">28 字</span>
+</a><a class="note-row" href="nqiipx2qdv3gsmog.html" data-cat="工具" data-title="shiro">
+  <span class="nr-date">09-19</span>
+  <span class="nr-main">
+    <span class="nr-title">shiro</span>
+    <span class="nr-cat">工具</span>
+  </span>
+  <span class="nr-words">2184 字</span>
+</a><a class="note-row" href="vr2amnagac03up03.html" data-cat="工具" data-title="测试靶场">
+  <span class="nr-date">09-18</span>
+  <span class="nr-main">
+    <span class="nr-title">测试靶场</span>
+    <span class="nr-cat">工具</span>
+  </span>
+  <span class="nr-words">1057 字</span>
+</a><a class="note-row" href="rmf6ygxpwgfzlfdh.html" data-cat="工具" data-title="网址资源集合">
+  <span class="nr-date">09-18</span>
+  <span class="nr-main">
+    <span class="nr-title">网址资源集合</span>
+    <span class="nr-cat">工具</span>
+  </span>
+  <span class="nr-words">53 字</span>
+</a><a class="note-row" href="zm0r9161bf2af9ns.html" data-cat="工具" data-title="fastjson">
+  <span class="nr-date">09-18</span>
+  <span class="nr-main">
+    <span class="nr-title">FastJson</span>
+    <span class="nr-cat">工具</span>
+  </span>
+  <span class="nr-words">3203 字</span>
+</a><a class="note-row" href="hw0u1ctbug6lsggd.html" data-cat="WP" data-title="2026 moectf 巧乐兹">
+  <span class="nr-date">09-17</span>
+  <span class="nr-main">
+    <span class="nr-title">2026 MoeCTF 巧乐兹</span>
+    <span class="nr-cat">WP / 2026</span>
+  </span>
+  <span class="nr-words">1166 字</span>
+</a><a class="note-row" href="upngya67om8ikhnp.html" data-cat="漏洞研究" data-title="fastjson基础">
+  <span class="nr-date">09-17</span>
+  <span class="nr-main">
+    <span class="nr-title">FastJson基础</span>
+    <span class="nr-cat">漏洞研究 / 组件 / FastJason</span>
+  </span>
+  <span class="nr-words">1.0 万字</span>
+</a><a class="note-row" href="lp0n1n0z0vuzucg1.html" data-cat="议题学习" data-title="企业级 java 中的预认证远程代码执行：中间件如何成为漏洞利用对象">
+  <span class="nr-date">09-09</span>
+  <span class="nr-main">
+    <span class="nr-title">企业级 Java 中的预认证远程代码执行：中间件如何成为漏洞利用对象</span>
+    <span class="nr-cat">议题学习</span>
+  </span>
+  <span class="nr-words">703 字</span>
+</a><a class="note-row" href="ow29lhwokyzmqxok.html" data-cat="代码审计" data-title="环境">
+  <span class="nr-date">09-05</span>
+  <span class="nr-main">
+    <span class="nr-title">环境</span>
+    <span class="nr-cat">代码审计 / tabby</span>
+  </span>
+  <span class="nr-words">222 字</span>
+</a><a class="note-row" href="tpuxqkx8orbaw5s7.html" data-cat="开发tips" data-title="杂杂杂">
+  <span class="nr-date">09-05</span>
+  <span class="nr-main">
+    <span class="nr-title">杂杂杂</span>
+    <span class="nr-cat">开发tips</span>
+  </span>
+  <span class="nr-words">142 字</span>
+</a><a class="note-row" href="zcv5hkfxh3o9pgmf.html" data-cat="漏洞研究" data-title="方式">
+  <span class="nr-date">09-03</span>
+  <span class="nr-main">
+    <span class="nr-title">方式</span>
+    <span class="nr-cat">漏洞研究</span>
+  </span>
+  <span class="nr-words">123 字</span>
+</a><a class="note-row" href="pmi6oqimy7xylwor.html" data-cat="漏洞研究" data-title="rmi攻击方式">
+  <span class="nr-date">09-03</span>
+  <span class="nr-main">
+    <span class="nr-title">RMI攻击方式</span>
+    <span class="nr-cat">漏洞研究 / 组件 / RMI</span>
+  </span>
+  <span class="nr-words">1.1 万字</span>
+</a><a class="note-row" href="tk2wplf2dzc01m3c.html" data-cat="漏洞研究" data-title="cb1">
+  <span class="nr-date">09-03</span>
+  <span class="nr-main">
+    <span class="nr-title">cb1</span>
+    <span class="nr-cat">漏洞研究 / 组件 / cb链</span>
+  </span>
+  <span class="nr-words">7323 字</span>
+</a><a class="note-row" href="cfet4g96poi3on47.html" data-cat="漏洞研究" data-title="log4j2复现">
+  <span class="nr-date">09-02</span>
+  <span class="nr-main">
+    <span class="nr-title">Log4j2复现</span>
+    <span class="nr-cat">漏洞研究 / 组件 / Log4j2</span>
+  </span>
+  <span class="nr-words">8242 字</span>
+</a><a class="note-row" href="rwwnabg99n13k3zu.html" data-cat="代码审计" data-title="白盒漏洞挖掘">
+  <span class="nr-date">08-27</span>
+  <span class="nr-main">
+    <span class="nr-title">白盒漏洞挖掘</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / JEECG</span>
+  </span>
+  <span class="nr-words">2.4 万字</span>
+</a><a class="note-row" href="wc6lggzgxg04vu6v.html" data-cat="总览" data-title="总结">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">总结</span>
+    <span class="nr-cat">总览</span>
+  </span>
+  <span class="nr-words">3.0 万字</span>
+</a><a class="note-row" href="mil8q6bqymuo3meq.html" data-cat="代码审计" data-title="img">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">img</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / jeecg boot</span>
+  </span>
+  <span class="nr-words">204 字</span>
+</a><a class="note-row" href="auv6pdsghtgyenut.html" data-cat="代码审计" data-title="jimureport未授权导出漏洞报告_cve-2026-58375_2026-08-17">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">JimuReport未授权导出漏洞报告_CVE-2026-58375_2026-08-17</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / jeecg boot</span>
+  </span>
+  <span class="nr-words">1.4 万字</span>
+</a><a class="note-row" href="oq4w1rxge1qruyn5.html" data-cat="代码审计" data-title="jeecgboot安全审计报告_白盒漏洞挖掘思路_2026-08-17">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">JeecgBoot安全审计报告_白盒漏洞挖掘思路_2026-08-17</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / jeecg boot</span>
+  </span>
+  <span class="nr-words">6841 字</span>
+</a><a class="note-row" href="reibdxl6gt7v7fbg.html" data-cat="代码审计" data-title="灰盒流量分析">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">灰盒流量分析</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / JEECG</span>
+  </span>
+  <span class="nr-words">2733 字</span>
+</a><a class="note-row" href="yvyregvimzvr1c84.html" data-cat="代码审计" data-title="路由规则分析">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">路由规则分析</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / JEECG</span>
+  </span>
+  <span class="nr-words">8605 字</span>
+</a><a class="note-row" href="buk3kpwsuq0f03qf.html" data-cat="代码审计" data-title="环境搭建">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">环境搭建</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / JEECG</span>
+  </span>
+  <span class="nr-words">4095 字</span>
+</a><a class="note-row" href="kmsgxhspbk08f3hc.html" data-cat="代码审计" data-title="代码结构梳理">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">代码结构梳理</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / JEECG</span>
+  </span>
+  <span class="nr-words">1045 字</span>
+</a><a class="note-row" href="fgaydbdgi6bww7nb.html" data-cat="代码审计" data-title="对外服务整理">
+  <span class="nr-date">08-17</span>
+  <span class="nr-main">
+    <span class="nr-title">对外服务整理</span>
+    <span class="nr-cat">代码审计 / 开源项目审计 / JEECG</span>
+  </span>
+  <span class="nr-words">2123 字</span>
+</a><a class="note-row" href="yomewmqg4p2rh0yy.html" data-cat="运行时安全" data-title="类加载机制">
+  <span class="nr-date">07-13</span>
+  <span class="nr-main">
+    <span class="nr-title">类加载机制</span>
+    <span class="nr-cat">运行时安全 / JVM</span>
+  </span>
+  <span class="nr-words">2.4 万字</span>
+</a><a class="note-row" href="iqan8fv2ofcrala3.html" data-cat="运行时安全" data-title="类加载过程">
+  <span class="nr-date">07-13</span>
+  <span class="nr-main">
+    <span class="nr-title">类加载过程</span>
+    <span class="nr-cat">运行时安全 / JVM</span>
+  </span>
+  <span class="nr-words">5839 字</span>
+</a><a class="note-row" href="kcp3x913emgggt00.html" data-cat="漏洞研究" data-title="struck2基础学习">
+  <span class="nr-date">07-10</span>
+  <span class="nr-main">
+    <span class="nr-title">Struck2基础学习</span>
+    <span class="nr-cat">漏洞研究 / 框架 / Struck2系列</span>
+  </span>
+  <span class="nr-words">3020 字</span>
+</a><a class="note-row" href="amrngsvfiegu1qmz.html" data-cat="漏洞研究" data-title="struts2 s2-001漏洞">
+  <span class="nr-date">07-10</span>
+  <span class="nr-main">
+    <span class="nr-title">Struts2 s2-001漏洞</span>
+    <span class="nr-cat">漏洞研究 / 框架 / Struck2系列</span>
+  </span>
+  <span class="nr-words">1.0 万字</span>
+</a><a class="note-row" href="gg4h2q1ft7xydwqs.html" data-cat="漏洞研究" data-title="shiro 550">
+  <span class="nr-date">07-10</span>
+  <span class="nr-main">
+    <span class="nr-title">shiro 550</span>
+    <span class="nr-cat">漏洞研究 / 组件 / shiro</span>
+  </span>
+  <span class="nr-words">1.5 万字</span>
+</a><a class="note-row" href="bkz8t3ghppto05is.html" data-cat="运行时安全" data-title="rasp从0到1">
+  <span class="nr-date">07-09</span>
+  <span class="nr-main">
+    <span class="nr-title">RASP从0到1</span>
+    <span class="nr-cat">运行时安全 / RASP</span>
+  </span>
+  <span class="nr-words">2.8 万字</span>
+</a><a class="note-row" href="ze0mt50leoxt6ge4.html" data-cat="运行时安全" data-title="内存马基础">
+  <span class="nr-date">07-09</span>
+  <span class="nr-main">
+    <span class="nr-title">内存马基础</span>
+    <span class="nr-cat">运行时安全 / 内存马</span>
+  </span>
+  <span class="nr-words">1154 字</span>
+</a><a class="note-row" href="br1nged9hldyaru6.html" data-cat="漏洞研究" data-title="mysql jdbc反序列化">
+  <span class="nr-date">07-08</span>
+  <span class="nr-main">
+    <span class="nr-title">Mysql jdbc反序列化</span>
+    <span class="nr-cat">漏洞研究 / 组件 / jdbc</span>
+  </span>
+  <span class="nr-words">1.5 万字</span>
+</a><a class="note-row" href="zp8v7bpnkf6cvvn2.html" data-cat="漏洞研究" data-title="fastjson 高版本bypass">
+  <span class="nr-date">06-13</span>
+  <span class="nr-main">
+    <span class="nr-title">FastJson 高版本Bypass</span>
+    <span class="nr-cat">漏洞研究 / 组件 / FastJason / Fastjson各版本绕过</span>
+  </span>
+  <span class="nr-words">3.5 万字</span>
+</a><a class="note-row" href="eu0siv788foo67ir.html" data-cat="运行时安全" data-title="agent内存马基础">
+  <span class="nr-date">06-09</span>
+  <span class="nr-main">
+    <span class="nr-title">Agent内存马基础</span>
+    <span class="nr-cat">运行时安全 / 内存马 / agent内存马</span>
+  </span>
+  <span class="nr-words">2.1 万字</span>
+</a><a class="note-row" href="kmzt5pgx9b0a7or8.html" data-cat="运行时安全" data-title="unsafe 反射bypass">
+  <span class="nr-date">06-09</span>
+  <span class="nr-main">
+    <span class="nr-title">Unsafe 反射Bypass</span>
+    <span class="nr-cat">运行时安全 / 反射 / 反射绕过 / Unsafe</span>
+  </span>
+  <span class="nr-words">7428 字</span>
+</a><a class="note-row" href="dq7sz6k07hbnai0z.html" data-cat="运行时安全" data-title="jdk21强封装突破">
+  <span class="nr-date">06-09</span>
+  <span class="nr-main">
+    <span class="nr-title">JDK21强封装突破</span>
+    <span class="nr-cat">运行时安全 / 反射 / 反射绕过 / Unsafe</span>
+  </span>
+  <span class="nr-words">1.6 万字</span>
+</a><a class="note-row" href="pylcwfpyxhl35cdc.html" data-cat="运行时安全" data-title="ffm api之rasp绕过">
+  <span class="nr-date">06-08</span>
+  <span class="nr-main">
+    <span class="nr-title">FFM API之RASP绕过</span>
+    <span class="nr-cat">运行时安全 / RASP / 攻</span>
+  </span>
+  <span class="nr-words">2.3 万字</span>
+</a><a class="note-row" href="taa6qstwg5a4fo1w.html" data-cat="漏洞研究" data-title="jep技术解析与绕过">
+  <span class="nr-date">06-08</span>
+  <span class="nr-main">
+    <span class="nr-title">JEP技术解析与绕过</span>
+    <span class="nr-cat">漏洞研究 / JEP</span>
+  </span>
+  <span class="nr-words">3322 字</span>
+</a><a class="note-row" href="oghuogzaoggg58hn.html" data-cat="运行时安全" data-title="洞态iast源码分析">
+  <span class="nr-date">06-08</span>
+  <span class="nr-main">
+    <span class="nr-title">洞态IAST源码分析</span>
+    <span class="nr-cat">运行时安全 / IAST</span>
+  </span>
+  <span class="nr-words">3730 字</span>
+</a><a class="note-row" href="nyuvvqy6i6zvbunv.html" data-cat="运行时安全" data-title="jni加载动态库执行恶意代码">
+  <span class="nr-date">06-04</span>
+  <span class="nr-main">
+    <span class="nr-title">JNI加载动态库执行恶意代码</span>
+    <span class="nr-cat">运行时安全 / RASP / 攻</span>
+  </span>
+  <span class="nr-words">5042 字</span>
+</a><a class="note-row" href="bamuyxvd8ixnz9ow.html" data-cat="运行时安全" data-title="openrasp浅分析">
+  <span class="nr-date">06-02</span>
+  <span class="nr-main">
+    <span class="nr-title">OpenRasp浅分析</span>
+    <span class="nr-cat">运行时安全 / RASP</span>
+  </span>
+  <span class="nr-words">12 字</span>
+</a><a class="note-row" href="igxv95g615dr6e2t.html" data-cat="运行时安全" data-title="mrctf2022 springcoffeee">
+  <span class="nr-date">06-02</span>
+  <span class="nr-main">
+    <span class="nr-title">MRCTF2022 SpringCoffeee</span>
+    <span class="nr-cat">运行时安全 / RASP / 攻 / 练习</span>
+  </span>
+  <span class="nr-words">1.4 万字</span>
+</a><a class="note-row" href="ufkxs0eow0ewh0n5.html" data-cat="漏洞研究" data-title="kryo反序列化">
+  <span class="nr-date">05-31</span>
+  <span class="nr-main">
+    <span class="nr-title">Kryo反序列化</span>
+    <span class="nr-cat">漏洞研究 / 组件</span>
+  </span>
+  <span class="nr-words">6342 字</span>
+</a><a class="note-row" href="wfc3lfw83ozeba3g.html" data-cat="运行时安全" data-title="静态分析java反射">
+  <span class="nr-date">05-30</span>
+  <span class="nr-main">
+    <span class="nr-title">静态分析Java反射</span>
+    <span class="nr-cat">运行时安全 / 反射 / 反射分析</span>
+  </span>
+  <span class="nr-words">3573 字</span>
+</a><a class="note-row" href="bgbuy2dfggl41ud5.html" data-cat="运行时安全" data-title="jvm入门">
+  <span class="nr-date">05-29</span>
+  <span class="nr-main">
+    <span class="nr-title">JVM入门</span>
+    <span class="nr-cat">运行时安全 / JVM</span>
+  </span>
+  <span class="nr-words">5837 字</span>
+</a><a class="note-row" href="bctldpqrcdigxgzx.html" data-cat="资源集合" data-title="工具">
+  <span class="nr-date">05-25</span>
+  <span class="nr-main">
+    <span class="nr-title">工具</span>
+    <span class="nr-cat">资源集合</span>
+  </span>
+  <span class="nr-words">501 字</span>
+</a><a class="note-row" href="qkcbig1e671knc0v.html" data-cat="代码审计" data-title="class探测">
+  <span class="nr-date">05-21</span>
+  <span class="nr-main">
+    <span class="nr-title">class探测</span>
+    <span class="nr-cat">代码审计 / 利用链探测</span>
+  </span>
+  <span class="nr-words">9782 字</span>
+</a><a class="note-row" href="nvg8n02ezgl158lz.html" data-cat="资源集合" data-title="好文章">
+  <span class="nr-date">05-20</span>
+  <span class="nr-main">
+    <span class="nr-title">好文章</span>
+    <span class="nr-cat">资源集合</span>
+  </span>
+  <span class="nr-words">248 字</span>
+</a><a class="note-row" href="ngg3v6hcbetst327.html" data-cat="漏洞研究" data-title="无标题文档">
+  <span class="nr-date">05-20</span>
+  <span class="nr-main">
+    <span class="nr-title">无标题文档</span>
+    <span class="nr-cat">漏洞研究 / 中间件 / webLogic</span>
+  </span>
+  <span class="nr-words">12 字</span>
+</a><a class="note-row" href="ztc9kq8561hve2b0.html" data-cat="资源集合" data-title="审计经验">
+  <span class="nr-date">05-05</span>
+  <span class="nr-main">
+    <span class="nr-title">审计经验</span>
+    <span class="nr-cat">资源集合</span>
+  </span>
+  <span class="nr-words">1561 字</span>
+</a><a class="note-row" href="mivc45vei9cilvta.html" data-cat="议题学习" data-title="类型转换攻击：由java中的“幽灵比特”引发的新型威胁">
+  <span class="nr-date">05-02</span>
+  <span class="nr-main">
+    <span class="nr-title">类型转换攻击：由Java中的“幽灵比特”引发的新型威胁</span>
+    <span class="nr-cat">议题学习</span>
+  </span>
+  <span class="nr-words">1852 字</span>
+</a><a class="note-row" href="qbwfv3fk1zxxair3.html" data-cat="漏洞研究" data-title="hessian反序列化集合">
+  <span class="nr-date">05-02</span>
+  <span class="nr-main">
+    <span class="nr-title">Hessian反序列化集合</span>
+    <span class="nr-cat">漏洞研究 / 组件 / hessian</span>
+  </span>
+  <span class="nr-words">1.7 万字</span>
+</a><a class="note-row" href="qbep5soh5dygrii7.html" data-cat="漏洞研究" data-title="软链接相关">
+  <span class="nr-date">05-01</span>
+  <span class="nr-main">
+    <span class="nr-title">软链接相关</span>
+    <span class="nr-cat">漏洞研究 / 文件上传</span>
+  </span>
+  <span class="nr-words">758 字</span>
+</a><a class="note-row" href="ngp6uu2w8gqs31iz.html" data-cat="漏洞研究" data-title="路径限制绕过">
+  <span class="nr-date">05-01</span>
+  <span class="nr-main">
+    <span class="nr-title">路径限制绕过</span>
+    <span class="nr-cat">漏洞研究 / 文件上传</span>
+  </span>
+  <span class="nr-words">844 字</span>
+</a><a class="note-row" href="ocggi03da8byxyqr.html" data-cat="漏洞研究" data-title="从审计角度看cc链及cc链再发掘">
+  <span class="nr-date">04-30</span>
+  <span class="nr-main">
+    <span class="nr-title">从审计角度看CC链及CC链再发掘</span>
+    <span class="nr-cat">漏洞研究 / 组件 / cc链 / cc链再发掘</span>
+  </span>
+  <span class="nr-words">8896 字</span>
+</a><a class="note-row" href="kt4goxcvgeigowry.html" data-cat="运行时安全" data-title="内存结构">
+  <span class="nr-date">04-17</span>
+  <span class="nr-main">
+    <span class="nr-title">内存结构</span>
+    <span class="nr-cat">运行时安全 / JVM</span>
+  </span>
+  <span class="nr-words">12 字</span>
+</a><a class="note-row" href="itgpsxftzto1x5e0.html" data-cat="漏洞研究" data-title="el表达式">
+  <span class="nr-date">04-16</span>
+  <span class="nr-main">
+    <span class="nr-title">EL表达式</span>
+    <span class="nr-cat">漏洞研究 / 框架</span>
+  </span>
+  <span class="nr-words">6674 字</span>
+</a><a class="note-row" href="shxrbzghzy8pty5d.html" data-cat="运行时安全" data-title="tomcat架构分析">
+  <span class="nr-date">04-13</span>
+  <span class="nr-main">
+    <span class="nr-title">Tomcat架构分析</span>
+    <span class="nr-cat">运行时安全 / 内存马</span>
+  </span>
+  <span class="nr-words">1.9 万字</span>
+</a><a class="note-row" href="axcgyfb4zirlwiyo.html" data-cat="漏洞研究" data-title="fastjson 1.2.24 漏洞分析">
+  <span class="nr-date">04-13</span>
+  <span class="nr-main">
+    <span class="nr-title">FastJson 1.2.24 漏洞分析</span>
+    <span class="nr-cat">漏洞研究 / 组件 / FastJason</span>
+  </span>
+  <span class="nr-words">1.2 万字</span>
+</a><a class="note-row" href="gcgha0yhre5k82sl.html" data-cat="漏洞研究" data-title="fastjson c3p0利用">
+  <span class="nr-date">04-12</span>
+  <span class="nr-main">
+    <span class="nr-title">FastJson c3p0利用</span>
+    <span class="nr-cat">漏洞研究 / 组件 / FastJason</span>
+  </span>
+  <span class="nr-words">1.9 万字</span>
+</a><a class="note-row" href="ntyalguvcdgdg8bt.html" data-cat="漏洞研究" data-title="jep290">
+  <span class="nr-date">04-08</span>
+  <span class="nr-main">
+    <span class="nr-title">JEP290</span>
+    <span class="nr-cat">漏洞研究 / JEP</span>
+  </span>
+  <span class="nr-words">1.3 万字</span>
+</a><a class="note-row" href="fzw4bnfw8mllhe9n.html" data-cat="漏洞研究" data-title="jndi注入">
+  <span class="nr-date">04-06</span>
+  <span class="nr-main">
+    <span class="nr-title">JNDI注入</span>
+    <span class="nr-cat">漏洞研究 / 组件 / JNDI</span>
+  </span>
+  <span class="nr-words">2.9 万字</span>
+</a><a class="note-row" href="nhdd8igtc3kb8ftn.html" data-cat="漏洞研究" data-title="rmi基础">
+  <span class="nr-date">04-04</span>
+  <span class="nr-main">
+    <span class="nr-title">RMI基础</span>
+    <span class="nr-cat">漏洞研究 / 组件 / RMI</span>
+  </span>
+  <span class="nr-words">3.0 万字</span>
+</a><a class="note-row" href="tdk99xy7yt3oc384.html" data-cat="漏洞研究" data-title="shiro 721">
+  <span class="nr-date">04-01</span>
+  <span class="nr-main">
+    <span class="nr-title">shiro 721</span>
+    <span class="nr-cat">漏洞研究 / 组件 / shiro</span>
+  </span>
+  <span class="nr-words">6628 字</span>
+</a><a class="note-row" href="cdoa7kxmlyol3s5e.html" data-cat="密码学" data-title="padding oracle attack">
+  <span class="nr-date">04-01</span>
+  <span class="nr-main">
+    <span class="nr-title">Padding Oracle Attack</span>
+    <span class="nr-cat">密码学</span>
+  </span>
+  <span class="nr-words">761 字</span>
+</a><a class="note-row" href="zowoqdfhg8b1547h.html" data-cat="运行时安全" data-title="java字节码">
+  <span class="nr-date">03-27</span>
+  <span class="nr-main">
+    <span class="nr-title">Java字节码</span>
+    <span class="nr-cat">运行时安全 / JVM</span>
+  </span>
+  <span class="nr-words">3.7 万字</span>
+</a><a class="note-row" href="alroz87ywhhupbfs.html" data-cat="漏洞研究" data-title="xalan fastjason">
+  <span class="nr-date">03-27</span>
+  <span class="nr-main">
+    <span class="nr-title">Xalan FastJason</span>
+    <span class="nr-cat">漏洞研究 / 组件 / FastJason</span>
+  </span>
+  <span class="nr-words">6355 字</span>
+</a><a class="note-row" href="zvwlm9hxcpubaaos.html" data-cat="漏洞研究" data-title="bcel fastjason">
+  <span class="nr-date">03-27</span>
+  <span class="nr-main">
+    <span class="nr-title">BCEL FastJason</span>
+    <span class="nr-cat">漏洞研究 / 组件 / FastJason</span>
+  </span>
+  <span class="nr-words">5596 字</span>
+</a><a class="note-row" href="nqm2g2ga7aplry10.html" data-cat="漏洞研究" data-title="cc2">
+  <span class="nr-date">03-27</span>
+  <span class="nr-main">
+    <span class="nr-title">cc2</span>
+    <span class="nr-cat">漏洞研究 / 组件 / cc链</span>
+  </span>
+  <span class="nr-words">4317 字</span>
+</a><a class="note-row" href="uz0ry6ctg847ez4b.html" data-cat="漏洞研究" data-title="cc1">
+  <span class="nr-date">03-26</span>
+  <span class="nr-main">
+    <span class="nr-title">CC1</span>
+    <span class="nr-cat">漏洞研究 / 组件 / cc链</span>
+  </span>
+  <span class="nr-words">2.6 万字</span>
+</a><a class="note-row" href="egul9z0qtg0gzd65.html" data-cat="漏洞研究" data-title="cc5">
+  <span class="nr-date">03-22</span>
+  <span class="nr-main">
+    <span class="nr-title">cc5</span>
+    <span class="nr-cat">漏洞研究 / 组件 / cc链</span>
+  </span>
+  <span class="nr-words">1825 字</span>
+</a><a class="note-row" href="vn4ws60bngq44gl3.html" data-cat="总览" data-title="知识点">
+  <span class="nr-date">03-20</span>
+  <span class="nr-main">
+    <span class="nr-title">知识点</span>
+    <span class="nr-cat">总览</span>
+  </span>
+  <span class="nr-words">254 字</span>
+</a><a class="note-row" href="mcak5fhgy9kudq15.html" data-cat="漏洞研究" data-title="cc3">
+  <span class="nr-date">03-20</span>
+  <span class="nr-main">
+    <span class="nr-title">cc3</span>
+    <span class="nr-cat">漏洞研究 / 组件 / cc链</span>
+  </span>
+  <span class="nr-words">1.0 万字</span>
+</a><a class="note-row" href="sw9c57qgnvsoeuyv.html" data-cat="安全开发" data-title="名词解释">
+  <span class="nr-date">03-14</span>
+  <span class="nr-main">
+    <span class="nr-title">名词解释</span>
+    <span class="nr-cat">安全开发</span>
+  </span>
+  <span class="nr-words">87 字</span>
+</a><a class="note-row" href="ug56liavl343mmb9.html" data-cat="安全开发" data-title="注解详解">
+  <span class="nr-date">03-14</span>
+  <span class="nr-main">
+    <span class="nr-title">注解详解</span>
+    <span class="nr-cat">安全开发</span>
+  </span>
+  <span class="nr-words">330 字</span>
+</a><a class="note-row" href="gqeh0fuixil5c5sn.html" data-cat="安全开发" data-title="责任链模式">
+  <span class="nr-date">03-11</span>
+  <span class="nr-main">
+    <span class="nr-title">责任链模式</span>
+    <span class="nr-cat">安全开发 / 设计模式</span>
+  </span>
+  <span class="nr-words">5923 字</span>
+</a><a class="note-row" href="zatgshgzz7nkdo9q.html" data-cat="安全开发" data-title="设计模式与java安全">
+  <span class="nr-date">03-11</span>
+  <span class="nr-main">
+    <span class="nr-title">设计模式与Java安全</span>
+    <span class="nr-cat">安全开发 / 设计模式</span>
+  </span>
+  <span class="nr-words">491 字</span>
+</a><a class="note-row" href="wcpuqlbywfcpxxlw.html" data-cat="安全开发" data-title="策略模式">
+  <span class="nr-date">03-09</span>
+  <span class="nr-main">
+    <span class="nr-title">策略模式</span>
+    <span class="nr-cat">安全开发 / 设计模式</span>
+  </span>
+  <span class="nr-words">2279 字</span>
+</a><a class="note-row" href="blspqp069lzf6bzw.html" data-cat="安全开发" data-title="工厂模式">
+  <span class="nr-date">03-08</span>
+  <span class="nr-main">
+    <span class="nr-title">工厂模式</span>
+    <span class="nr-cat">安全开发 / 设计模式</span>
+  </span>
+  <span class="nr-words">3026 字</span>
+</a>
+  </div>
+  <p class="empty-hint" id="noteEmpty" hidden>没有匹配的笔记，换个关键词试试。</p>
+</section>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

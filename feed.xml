@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel>
+  <title>月笔记</title>
+  <link>https://movon-ava.github.io/moon.github.io</link>
+  <description>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</description>
+  <language>zh-CN</language>
+  <lastBuildDate>Sat, 28 Nov 2026 21:55:47 +0800</lastBuildDate>
+<item>
+  <title>零散记录</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/rhfbiq74biofpicq.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/rhfbiq74biofpicq.html</guid>
+  <pubDate>Sat, 28 Nov 2026 19:13:00 +0800</pubDate>
+  <category>代码审计</category>
+  <description>一些疑问 什么是代码审计？ 在让agent进行一次代码审计的时候，它是如何工作与思考的 如何保证ai在进行长任务审计时思路的完整性，如何进行记忆管理 如何让ai在代码审计的时候能够理解项目，而不是单纯的去搜素危险函数</description>
+</item><item>
+  <title>web安全</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/3462cf7781bac1cfac12668cdfaa788c.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/3462cf7781bac1cfac12668cdfaa788c.html</guid>
+  <pubDate>Fri, 27 Nov 2026 11:03:00 +0800</pubDate>
+  <category>渗透</category>
+  <description>做题注意事项 web安全基础知识 常见端口 同源策略 协议,域名,端口,路径,文件 协议,域名,端口相同,即可判定为同源 对DOM影响 限制不同源js脚本对当前DOM对象的读写 对web数据影响 限制不同源站点,读取当前站点的Cookie,indexDB,Local strtage等数据 http http请求头 https://blog…</description>
+</item><item>
+  <title>渗透小计</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/zz7e0a9mo51m21px.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/zz7e0a9mo51m21px.html</guid>
+  <pubDate>Fri, 27 Nov 2026 10:21:00 +0800</pubDate>
+  <category>渗透</category>
+  <description>反弹shell 提权 dirty-pipe 范围是 5.8 &lt;= Linux内核版本 &lt;5.16.11 / 5.15.25 / 5.10.102 vi git exim4 namp</description>
+</item><item>
+  <title>Java反射</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/xbvazk6qbqhy31eh.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/xbvazk6qbqhy31eh.html</guid>
+  <pubDate>Sat, 10 Oct 2026 14:51:00 +0800</pubDate>
+  <category>运行时安全</category>
+  <description>java反射机制 Java反射是Java非常重要的动态特性。通过使用反射我们不仅可以获取到任何类的成员方法、成员变量、构造方法等信息，还可以动态创建java类实例、调用任意的类方法、修改任意的类成员变量值等。Java反射机制是Java语言的动态性的重要体现，也是Java的各种框架底层实现的灵魂 动态调用/静态调用 在java中。静态调用是…</description>
+</item><item>
+  <title>JDBC反序列化如何在实战中进行决策以及利用</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/gbsy9f3xe9lunxwi.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/gbsy9f3xe9lunxwi.html</guid>
+  <pubDate>Mon, 28 Sep 2026 14:41:00 +0800</pubDate>
+  <category>漏洞研究</category>
+  <description>转载 https://mp.weixin.qq.com/s/w OXOz946NOCoBzNavFyng 1. 利用场景总览 1.1 什么时候用（攻击场景定位） JDBC 反序列化的核心前置条件是： 攻击者能控制传给 DriverManager.getConnection() / DataSource 的 JDBC URL（connect…</description>
+</item><item>
+  <title>开发文档</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/lkg2wy9dfbg11upe.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/lkg2wy9dfbg11upe.html</guid>
+  <pubDate>Wed, 23 Sep 2026 17:14:00 +0800</pubDate>
+  <category>JavaSecExpToolKit</category>
+  <description>Java漏洞利用工具，使漏洞测试、分析及利用更加便捷 功能</description>
+</item><item>
+  <title>shiro</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/nqiipx2qdv3gsmog.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/nqiipx2qdv3gsmog.html</guid>
+  <pubDate>Sat, 19 Sep 2026 14:11:00 +0800</pubDate>
+  <category>工具</category>
+  <description>ShiroExploit v1.0.2 ShiroExploit 是一款由 FightingLzn9 开发的、专注于 Apache Shiro 反序列化漏洞的一站式综合利用工具。在红蓝对抗与渗透测试实战中，传统的利用方式常受限于高版本 JDK 环境或 WAF 的严密监控。该工具通过集成 JavaChains 动态生成 Gadget 链，成…</description>
+</item><item>
+  <title>测试靶场</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/vr2amnagac03up03.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/vr2amnagac03up03.html</guid>
+  <pubDate>Fri, 18 Sep 2026 20:31:00 +0800</pubDate>
+  <category>工具</category>
+  <description>micro service seclab 这个Java漏洞靶场是基于SpringBoot开发，目的是用来检测SAST工具的准确性(关注漏报和误报问题)的。 如果想学习使用 CodeQL 检测漏洞，可根据文章 《CodeQL从入门到放弃》 结合此项目进行学习。 可以用此靶场测试(CodeQL, CheckMarx, Fortify SCA)…</description>
+</item><item>
+  <title>网址资源集合</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/rmf6ygxpwgfzlfdh.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/rmf6ygxpwgfzlfdh.html</guid>
+  <pubDate>Fri, 18 Sep 2026 20:12:00 +0800</pubDate>
+  <category>工具</category>
+  <description>工具下载 极核</description>
+</item><item>
+  <title>FastJson</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/zm0r9161bf2af9ns.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/zm0r9161bf2af9ns.html</guid>
+  <pubDate>Fri, 18 Sep 2026 19:50:00 +0800</pubDate>
+  <category>工具</category>
+  <description>FastjsonExpToolkit 项目地址 功能 探测 + 识别 → 版本 → 期望类 ：可按开关组合按序执行；识别非 Fastjson 时自动跳过后续两步 + 依赖探测 ：同页独立阶段，可单独发起；默认 Character 报错回显，可选 DNS Locale + 共用目标 URL / Headers / 超时等；期望类可填贴近业务…</description>
+</item><item>
+  <title>2026 MoeCTF 巧乐兹</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/hw0u1ctbug6lsggd.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/hw0u1ctbug6lsggd.html</guid>
+  <pubDate>Thu, 17 Sep 2026 10:17:00 +0800</pubDate>
+  <category>WP</category>
+  <description>看题目提示可以确定是一个FastJson，跑得快是FastJson的标语 分析 分析下源码，先看FastJson的配置 配置了FastJsonHttpMessageConverter，所以我们可以通过JSON请求去传入我们的恶意payload 并且还配置了addAccept，这意味着所有com.example.demo下的所有类都可以通过…</description>
+</item><item>
+  <title>FastJson基础</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/upngya67om8ikhnp.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/upngya67om8ikhnp.html</guid>
+  <pubDate>Thu, 17 Sep 2026 09:33:00 +0800</pubDate>
+  <category>漏洞研究</category>
+  <description>Fastjson 是 Alibaba 开发的 Java 语言编写的高性能 JSON 库，用于将数据在 JSON 和 Java Object 之间互相转换。 提供两个主要接口来分别实现序列化和反序列化操作。 JSON.toJSONString 将 Java 对象转换为 json 对象，序列化的过程。 JSON.parseObject/JSO…</description>
+</item><item>
+  <title>企业级 Java 中的预认证远程代码执行：中间件如何成为漏洞利用对象</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/lp0n1n0z0vuzucg1.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/lp0n1n0z0vuzucg1.html</guid>
+  <pubDate>Wed, 09 Sep 2026 20:38:00 +0800</pubDate>
+  <category>议题学习</category>
+  <description>这个议题展示了主要企业Java平台中的12个漏洞，讲解了未经身份验证的攻击者如何利用中间件组件实现Rce 企业级 Java 平台已经运行和更新了二十年。你可能会认为未经身份验证的攻击面应该已经被彻底清除，但事实并非如此，因为许多可利用的漏洞都隐藏在那些被遗忘的底层架构中：路由器、Servlet 分发器、SSO 处理程序、模板引擎、序列化器…</description>
+</item><item>
+  <title>环境</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/ow29lhwokyzmqxok.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/ow29lhwokyzmqxok.html</guid>
+  <pubDate>Sat, 05 Sep 2026 10:05:00 +0800</pubDate>
+  <category>代码审计</category>
+  <description>neo4j 5.14.0 安装 docker启动</description>
+</item><item>
+  <title>杂杂杂</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/tpuxqkx8orbaw5s7.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/tpuxqkx8orbaw5s7.html</guid>
+  <pubDate>Sat, 05 Sep 2026 08:42:00 +0800</pubDate>
+  <category>开发tips</category>
+  <description>Java版本管理</description>
+</item><item>
+  <title>方式</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/zcv5hkfxh3o9pgmf.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/zcv5hkfxh3o9pgmf.html</guid>
+  <pubDate>Thu, 03 Sep 2026 17:53:00 +0800</pubDate>
+  <category>漏洞研究</category>
+  <description>1. 主干链路 能说清楚从入口到最终触发点，大概是怎么一路走到 sink 的。 2. 关键点 知道 source、gadget、transform、sink 各自干什么，哪些类是核心。 3. 失效条件 知道版本差异、依赖缺失、过滤、JDK 差异这些会在哪些地方把链子打断。</description>
+</item><item>
+  <title>RMI攻击方式</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/pmi6oqimy7xylwor.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/pmi6oqimy7xylwor.html</guid>
+  <pubDate>Thu, 03 Sep 2026 16:25:00 +0800</pubDate>
+  <category>漏洞研究</category>
+  <description>RMI的基本攻击方式 根据前篇RMI的原理，RMI总共有以下几种基本攻击方式 + RMI client 打 RMI Registry + RMI Client 打 RMI Server + RMI Client 攻击RMI Registry 在前篇我们学习到了与注册中心交互有多种方式，如下： + bind + rebind + unbin…</description>
+</item><item>
+  <title>cb1</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/tk2wplf2dzc01m3c.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/tk2wplf2dzc01m3c.html</guid>
+  <pubDate>Thu, 03 Sep 2026 16:03:00 +0800</pubDate>
+  <category>漏洞研究</category>
+  <description>建议自己跟着yso的链子走一遍调用流程 依赖 jdk8即可 下载commons-beanutils源码 yso cb1利用链 commns BeanUtils简介 CommonsBeanUtils是一个操作JavaBean的工具类 JavaBean就是一个实体类的getter setter方法 我们可以通过CommonsBeanUtils…</description>
+</item><item>
+  <title>Log4j2复现</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/cfet4g96poi3on47.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/cfet4g96poi3on47.html</guid>
+  <pubDate>Wed, 02 Sep 2026 09:42:00 +0800</pubDate>
+  <category>漏洞研究</category>
+  <description>Log4j2开发 环境 jdk是8u66 Demo 实现 主要就是走一遍基础的开发流程，知道Log4j2是怎么用的就可以了 log4j 和 log4j2 都是日志管理工具，相比于 log4j，log4j2 一步步变得越来越主流，现在市场很很多的项目都是 slf4j + log4j2 --- 这里我们使用的是xml文件的方式来实现的，当然，…</description>
+</item><item>
+  <title>白盒漏洞挖掘</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/rwwnabg99n13k3zu.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/rwwnabg99n13k3zu.html</guid>
+  <pubDate>Thu, 27 Aug 2026 19:41:00 +0800</pubDate>
+  <category>代码审计</category>
+  <description>0x01 前言 0x02 审计项目配置文件 0x02.1 概述 0x02.2 通读web.xml 0x02.3 通读spring-mvc.xml 0x02.3.1 概述 0x02.3.2 拦截器绕过过程 0x02.3.2.1 概述 0x02.3.2.2 字符集拦截器 0x02.3.2.3 JWT Token校验拦截器 0x02.3.2.4…</description>
+</item><item>
+  <title>总结</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/wc6lggzgxg04vu6v.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/wc6lggzgxg04vu6v.html</guid>
+  <pubDate>Mon, 17 Aug 2026 20:29:00 +0800</pubDate>
+  <category>总览</category>
+  <description>复现(复现公开漏洞)，整理（整理环境和poc），总结（总结利用思路，攻击手法，防护方式），挖掘（老洞新绕过，框架/组件新链子） Java安全 基础 JVM：类加载原理、JVM内存结构、字节码基础、ASM cc系列：cc1，cc2，cc3，cc5，cc6，cc7，cb1 shiro系列：shiro550，shiro721 RMI、JNDI注…</description>
+</item><item>
+  <title>img</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/mil8q6bqymuo3meq.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/mil8q6bqymuo3meq.html</guid>
+  <pubDate>Mon, 17 Aug 2026 18:45:00 +0800</pubDate>
+  <category>代码审计</category>
+  <description></description>
+</item><item>
+  <title>JimuReport未授权导出漏洞报告_CVE-2026-58375_2026-08-17</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/auv6pdsghtgyenut.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/auv6pdsghtgyenut.html</guid>
+  <pubDate>Mon, 17 Aug 2026 18:42:00 +0800</pubDate>
+  <category>代码审计</category>
+  <description>JimuReport 未授权报表导出漏洞（CVE-2026-58375）专项报告 1. 漏洞概述 项目 内容 --- --- 漏洞名称 JimuReport 自动化导出接口未授权访问 CVE 编号 CVE-2026-58375 风险等级 严重（Critical） 受影响组件 jimureport-spring-boot4-starter:…</description>
+</item><item>
+  <title>JeecgBoot安全审计报告_白盒漏洞挖掘思路_2026-08-17</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/oq4w1rxge1qruyn5.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/oq4w1rxge1qruyn5.html</guid>
+  <pubDate>Mon, 17 Aug 2026 17:51:00 +0800</pubDate>
+  <category>代码审计</category>
+  <description>JeecgBoot 3.9.3 安全审计报告（白盒漏洞挖掘思路） 审计元信息 项目 内容 --- --- 审计对象 F:\codeAudit\JeecgBoot （JeecgBoot 3.9.3，Spring Boot 4.1.0，Java 17） 审计方式 源码静态审计 + 依赖 Jar 反编译验证 + 关键逻辑实证（JDBC URL…</description>
+</item><item>
+  <title>灰盒流量分析</title>
+  <link>https://movon-ava.github.io/moon.github.io/notes/reibdxl6gt7v7fbg.html</link>
+  <guid isPermaLink="true">https://movon-ava.github.io/moon.github.io/notes/reibdxl6gt7v7fbg.html</guid>
+  <pubDate>Mon, 17 Aug 2026 13:43:00 +0800</pubDate>
+  <category>代码审计</category>
+  <description>0x01 前言 0x02 软件准备 0x03 示例 0x03.1 tcpdump 流量抓包 0x03.2 Wireshark 流量抓包 0x04 小结</description>
+</item>
+</channel></rss>

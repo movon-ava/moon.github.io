@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastJson · 月笔记</title>
+<meta name="description" content="FastjsonExpToolkit 项目地址 功能 探测 + 识别 → 版本 → 期望类 ：可按开关组合按序执行；识别非 Fastjson 时自动跳过后续两步 + 依赖探测 ：同页独立阶段，可单独发起；默认 Character 报错回显，可选 DNS Locale + 共用目标 URL / Headers / 超时等；期望类可填贴近业务…">
+<meta property="og:title" content="FastJson · 月笔记">
+<meta property="og:description" content="FastjsonExpToolkit 项目地址 功能 探测 + 识别 → 版本 → 期望类 ：可按开关组合按序执行；识别非 Fastjson 时自动跳过后续两步 + 依赖探测 ：同页独立阶段，可单独发起；默认 Character 报错回显，可选 DNS Locale + 共用目标 URL / Headers / 超时等；期望类可填贴近业务…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/zm0r9161bf2af9ns.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/zm0r9161bf2af9ns.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=工具">工具</a>
+      <span>/</span><span class="crumb-current">工具</span>
+    </nav>
+    <h1>FastJson</h1>
+    <div class="article-meta">
+      <span>2026-09-18</span><span class="dot">·</span>
+      <span>3203 字</span><span class="dot">·</span>
+      <span>约 7 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/zm0r9161bf2af9ns" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="ltfont-stylecolorrgb31-35-40gtfastjsonexptoolkitltfontgt">&lt;font style="color:rgb(31, 35, 40);"&gt;FastjsonExpToolkit&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb31-35-40gtfastjsonexptoolkitltfontgt" aria-hidden="true">#</a></h1>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1789732195877-5663adc8-bfa8-4aa4-80c2-1f4d2e65ee05.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h2 id="项目地址">项目地址<a class="anchor" href="#项目地址" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">https://github.com/1diot9/FastjsonExpToolkit</code></pre></figure>
+<h2 id="功能">功能<a class="anchor" href="#功能" aria-hidden="true">#</a></h2>
+<h3 id="ltfont-stylecolorrgb31-35-40gt探测ltfontgt">&lt;font style="color:rgb(31, 35, 40);"&gt;探测&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb31-35-40gt探测ltfontgt" aria-hidden="true">#</a></h3>
+<ul><li><strong>&lt;font style="color:rgb(31, 35, 40);"&gt;识别 → 版本 → 期望类&lt;/font&gt;</strong>&lt;font style="color:rgb(31, 35, 40);"&gt;：可按开关组合按序执行；识别非 Fastjson 时自动跳过后续两步&lt;/font&gt;</li><li><strong>&lt;font style="color:rgb(31, 35, 40);"&gt;依赖探测&lt;/font&gt;</strong>&lt;font style="color:rgb(31, 35, 40);"&gt;：同页独立阶段，可单独发起；默认 Character 报错回显，可选 DNS Locale&lt;/font&gt;</li><li>&lt;font style="color:rgb(31, 35, 40);"&gt;共用目标 URL / Headers / 超时等；期望类可填贴近业务的&lt;/font&gt;&lt;font style="color:rgb(31, 35, 40);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(31, 35, 40);background-color:rgba(129, 139, 152, 0.12);&quot;&gt;base_body&lt;/font&gt;</code></li><li>&lt;font style="color:rgb(31, 35, 40);"&gt;结果按 Tab 展示得分、证据、建议与原始 JSON&lt;/font&gt;</li></ul>
+<h3 id="ltfont-stylecolorrgb31-35-40gt证明-pocltfontgt">&lt;font style="color:rgb(31, 35, 40);"&gt;证明 PoC&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb31-35-40gt证明-pocltfontgt" aria-hidden="true">#</a></h3>
+<font style="color:rgb(31, 35, 40);">四个 Tab，均可「仅生成」或「POST 到目标」，并支持叠加 WAF 变换：</font>
+<div class="table-wrap"><table><thead><tr><th><strong>&lt;font style="color:rgb(31, 35, 40);"&gt;Tab&lt;/font&gt;</strong></th><th><strong>&lt;font style="color:rgb(31, 35, 40);"&gt;说明&lt;/font&gt;</strong></th></tr></thead><tbody><tr><td>&lt;font style="color:rgb(31, 35, 40);"&gt;≤1.2.47 缓存绕过&lt;/font&gt;</td><td>&lt;font style="color:rgb(31, 35, 40);"&gt;JNDI / BCEL / C3P0 / MyBatis / H2 等；可选回显、内存马、getter 触发&lt;/font&gt;</td></tr><tr><td>&lt;font style="color:rgb(31, 35, 40);"&gt;≤1.2.68 AutoCloseable&lt;/font&gt;</td><td>&lt;font style="color:rgb(31, 35, 40);"&gt;写/截断文件、commons-io、读文件、JDBC 等&lt;/font&gt;</td></tr><tr><td>&lt;font style="color:rgb(31, 35, 40);"&gt;≤1.2.80 Exception&lt;/font&gt;</td><td>&lt;font style="color:rgb(31, 35, 40);"&gt;多步缓存链（需共享 ParserConfig）&lt;/font&gt;</td></tr><tr><td>&lt;font style="color:rgb(31, 35, 40);"&gt;CVE-2026-16723（1.2.68–1.2.83）&lt;/font&gt;</td><td>&lt;font style="color:rgb(31, 35, 40);"&gt;jar:http / fd-cache；回显或内存马；靶场用 1.2.83&lt;/font&gt;</td></tr></tbody></table></div>
+<h3 id="ltfont-stylecolorrgb31-35-40gtwaf-绕过ltfontgt">&lt;font style="color:rgb(31, 35, 40);"&gt;WAF 绕过&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb31-35-40gtwaf-绕过ltfontgt" aria-hidden="true">#</a></h3>
+<font style="color:rgb(31, 35, 40);">对已有 Fastjson JSON payload 做本地变换：</font>
+<ul><li>&lt;font style="color:rgb(31, 35, 40);"&gt;模式：&lt;/font&gt;<code>&lt;font style=&quot;color:rgb(31, 35, 40);background-color:rgba(129, 139, 152, 0.12);&quot;&gt;variants&lt;/font&gt;</code>&lt;font style="color:rgb(31, 35, 40);"&gt;（每种变换各出一份）/&lt;/font&gt;&lt;font style="color:rgb(31, 35, 40);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(31, 35, 40);background-color:rgba(129, 139, 152, 0.12);&quot;&gt;stack&lt;/font&gt;</code>&lt;font style="color:rgb(31, 35, 40);"&gt;（顺序叠加）&lt;/font&gt;</li><li>&lt;font style="color:rgb(31, 35, 40);"&gt;变换：unicode / hex /&lt;/font&gt;&lt;font style="color:rgb(31, 35, 40);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(31, 35, 40);background-color:rgba(129, 139, 152, 0.12);&quot;&gt;\u+&lt;/font&gt;</code>&lt;font style="color:rgb(31, 35, 40);"&gt;、多逗号、key&lt;/font&gt;&lt;font style="color:rgb(31, 35, 40);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(31, 35, 40);background-color:rgba(129, 139, 152, 0.12);&quot;&gt;_&lt;/font&gt;</code>&lt;font style="color:rgb(31, 35, 40);"&gt;/&lt;/font&gt;<code>&lt;font style=&quot;color:rgb(31, 35, 40);background-color:rgba(129, 139, 152, 0.12);&quot;&gt;-&lt;/font&gt;</code>&lt;font style="color:rgb(31, 35, 40);"&gt;、填充、URL 编码等&lt;/font&gt;</li></ul>
+<font style="color:rgb(31, 35, 40);">PoC 页各生成 Tab 内也可勾选同一套技巧。</font>
+<h3 id="ltfont-stylecolorrgb31-35-40gt靶场ltfontgt">&lt;font style="color:rgb(31, 35, 40);"&gt;靶场&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb31-35-40gt靶场ltfontgt" aria-hidden="true">#</a></h3>
+<font style="color:rgb(31, 35, 40);">识别本机 Docker / Compose，按需启动 </font>`<font style="color:rgb(31, 35, 40);background-color:rgba(129, 139, 152, 0.12);">lab/</font>`<font style="color:rgb(31, 35, 40);"> 下指纹、版本、gadget、CVE 等复现环境；可改主机端口</font>
+<font style="color:rgb(31, 35, 40);"></font>
+<font style="color:rgb(31, 35, 40);"></font>
+<h1 id="ltfont-stylecolorrgb31-35-40gtfastjsonexploitltfontgt">&lt;font style="color:rgb(31, 35, 40);"&gt;FastjsonExploit&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb31-35-40gtfastjsonexploitltfontgt" aria-hidden="true">#</a></h1>
+<h2 id="ltfont-stylecolorrgb31-35-40gt项目地址ltfontgt">&lt;font style="color:rgb(31, 35, 40);"&gt;项目地址&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb31-35-40gt项目地址ltfontgt" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">https://github.com/c0ny1/FastjsonExploit</code></pre></figure>
+<h2 id="功能-1">功能<a class="anchor" href="#功能-1" aria-hidden="true">#</a></h2>
+<font style="color:rgb(31, 35, 40);">FastjsonExploit是一个Fastjson漏洞快速漏洞利用框架，主要功能如下：</font>
+<ol><li>&lt;font style="color:rgb(31, 35, 40);"&gt;一键生成利用payload，并启动所有利用环境。&lt;/font&gt;</li><li>&lt;font style="color:rgb(31, 35, 40);"&gt;管理Fastjson各种payload（当然是立志整理所有啦，目前6个类，共11种利用及绕过）&lt;/font&gt;</li></ol>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="rmf6ygxpwgfzlfdh.html"><span>← 更新一篇</span><b>网址资源集合</b></a><a class="pager-item next" href="hw0u1ctbug6lsggd.html"><span>更早一篇 →</span><b>2026 MoeCTF 巧乐兹</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#项目地址">项目地址</a></li><li class="toc-l2"><a href="#功能">功能</a></li><li class="toc-l3"><a href="#ltfont-stylecolorrgb31-35-40gt探测ltfontgt">&amp;lt;font style=&quot;color:rgb(31, 35, 40);&quot;&amp;gt;探测&amp;lt;/font&amp;gt;</a></li><li class="toc-l3"><a href="#ltfont-stylecolorrgb31-35-40gt证明-pocltfontgt">&amp;lt;font style=&quot;color:rgb(31, 35, 40);&quot;&amp;gt;证明 PoC&amp;lt;/font&amp;gt;</a></li><li class="toc-l3"><a href="#ltfont-stylecolorrgb31-35-40gtwaf-绕过ltfontgt">&amp;lt;font style=&quot;color:rgb(31, 35, 40);&quot;&amp;gt;WAF 绕过&amp;lt;/font&amp;gt;</a></li><li class="toc-l3"><a href="#ltfont-stylecolorrgb31-35-40gt靶场ltfontgt">&amp;lt;font style=&quot;color:rgb(31, 35, 40);&quot;&amp;gt;靶场&amp;lt;/font&amp;gt;</a></li><li class="toc-l2"><a href="#ltfont-stylecolorrgb31-35-40gt项目地址ltfontgt">&amp;lt;font style=&quot;color:rgb(31, 35, 40);&quot;&amp;gt;项目地址&amp;lt;/font&amp;gt;</a></li><li class="toc-l2"><a href="#功能-1">功能</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工厂模式 · 月笔记</title>
+<meta name="description" content="简单工厂模式 定义 简单工厂模式是属于创建型模式，又叫做静态工厂方法（ Static Factory Method）模式，但不属于23种GOF设计模式之一。简单工厂模式提供一个创建对象实例的功能，而无需关心其具体的实现。被创建实例的类型可以是接口，抽象类，也可以是具体的类。简单工厂模式是工厂模式家族中最简单实用的模式，可以理解为不同工厂模…">
+<meta property="og:title" content="工厂模式 · 月笔记">
+<meta property="og:description" content="简单工厂模式 定义 简单工厂模式是属于创建型模式，又叫做静态工厂方法（ Static Factory Method）模式，但不属于23种GOF设计模式之一。简单工厂模式提供一个创建对象实例的功能，而无需关心其具体的实现。被创建实例的类型可以是接口，抽象类，也可以是具体的类。简单工厂模式是工厂模式家族中最简单实用的模式，可以理解为不同工厂模…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/blspqp069lzf6bzw.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/blspqp069lzf6bzw.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=安全开发">安全开发</a>
+      <span>/</span><span class="crumb-current">安全开发 / 设计模式</span>
+    </nav>
+    <h1>工厂模式</h1>
+    <div class="article-meta">
+      <span>2026-03-08</span><span class="dot">·</span>
+      <span>3026 字</span><span class="dot">·</span>
+      <span>约 7 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/blspqp069lzf6bzw" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="简单工厂模式">简单工厂模式<a class="anchor" href="#简单工厂模式" aria-hidden="true">#</a></h1>
+<h2 id="定义">定义<a class="anchor" href="#定义" aria-hidden="true">#</a></h2>
+<font style="color:rgb(77, 77, 77);">简单工厂模式是属于创建型模式，又叫做静态工厂方法（</font><font style="color:rgb(78, 161, 219) !important;">Static</font><font style="color:rgb(77, 77, 77);"> Factory Method）模式，但不属于23种GOF设计模式之一。简单工厂模式提供一个创建对象实例的功能，而无需关心其具体的实现。被创建实例的类型可以是接口，抽象类，也可以是具体的类。简单工厂模式是工厂模式家族中最简单实用的模式，可以理解为不同工厂模式的一个特殊实现</font>
+<font style="color:rgb(77, 77, 77);"></font>
+<blockquote><ul><li><strong>&lt;font style="color:rgba(0, 0, 0, 0.75);"&gt; 1.定义一个工厂类，他可以根据参数的不同返回不同类的实例，被创建的实例通常都具有共同的父类&lt;/font&gt;</strong></li><li>&lt;font style="color:rgba(0, 0, 0, 0.75);"&gt;在简单工厂模式中用于被创建实例的方法通常为&lt;/font&gt;<a href="https://baike.baidu.com/item/%E9%9D%99%E6%80%81%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer"><strong>&lt;font style="color:rgb(78, 161, 219);"&gt;静态(static)方法&lt;/font&gt;</strong></a>&lt;font style="color:rgba(0, 0, 0, 0.75);"&gt;,因此简单工厂模式又被成为&lt;/font&gt;<strong>&lt;font style="color:rgba(0, 0, 0, 0.75);"&gt;静态工厂方法(Static Factory Method)&lt;/font&gt;</strong></li><li>&lt;font style="color:rgba(0, 0, 0, 0.75);"&gt;需要什么，只需要传入一个正确的参数，就可以获取所需要的对象，而无需知道其实现过程&lt;/font&gt;</li><li><strong>&lt;font style="color:rgba(0, 0, 0, 0.75);"&gt;例如，我开一家网店，我需要根据不同的获得来选定折扣，返利，最终确定商品的成交的价格。这时候，网店就可以看做工厂（Factory），而商品价格就是产品（Product），折扣率、是否返现就是参数，工厂可以根据参数的不同来返回不同的商品价格，这就是简单工厂模式&lt;/font&gt;</strong></li></ul></blockquote>
+<font style="color:rgb(77, 77, 77);"></font>
+<h2 id="ltfont-stylecolorrgb77-77-77gt结构和实现ltfontgt">&lt;font style="color:rgb(77, 77, 77);"&gt;结构和实现&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb77-77-77gt结构和实现ltfontgt" aria-hidden="true">#</a></h2>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1772940383125-617a1ef1-997a-455b-b870-0e1b035b0374.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>利用简单工厂模式来设计一个根据折扣，返利来决定价格的收银系统</p>
+<p><strong>父类</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">abstract class CashSuper {
+
+    abstract double acceptCash(double money);
+
+}</code></pre></figure>
+<p><strong>原价类</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">//普通类，原价
+public class CashNormal extends CashSuper{
+    @Override
+    double acceptCash(double money) {
+        return money;
+    }
+}</code></pre></figure>
+<p><strong>折扣类</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">//折扣类
+public class CashRebate extends CashSuper {
+
+    private double rebate = 1d;
+
+    public CashRebate(double rebate) {
+        this.rebate = rebate;
+    }
+
+    @Override
+    double acceptCash(double money) {
+        return money * rebate;
+    }
+}</code></pre></figure>
+<p><strong>满减类</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">//满减类,每满300减100
+public class CashReturn extends CashSuper {
+
+    private double moneyCondition = 0d;
+
+    private double moneyReturn = 0d;
+
+    public CashReturn(double moneyCondition, double moneyReturn) {
+        this.moneyCondition = moneyCondition;
+        this.moneyReturn = moneyReturn;
+    }
+
+
+    @Override
+    double acceptCash(double money) {
+
+        double result = money;
+
+        if (money &gt; moneyCondition) {
+            result = money - Math.floor(money / moneyCondition) * moneyReturn;
+        }
+
+        return result;
+    }
+}</code></pre></figure>
+<p><strong>工厂类</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">//工厂类
+public class CashFactroy {
+
+    public static CashSuper createCashAdacept(String type) {
+
+        return switch (type) {
+            case &quot;原价&quot; -&gt; new CashNormal();
+            case &quot;八折&quot; -&gt; new CashRebate(0.8);
+            case &quot;满300减100&quot; -&gt; new CashReturn(300, 100);
+            default -&gt; throw new IllegalStateException(&quot;Unexpected value: &quot; + type);
+        };
+
+    }
+
+}</code></pre></figure>
+<p><strong>测试类</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">public class SimpleFactoryTrest {
+
+    public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println(&quot;请输入用户购买商品的总价格：&quot;);
+        double money = scanner.nextDouble();
+
+        System.out.println(&quot;请输入对应的优惠：&quot;);
+        System.out.println(&quot;原价      八折     满300减100&quot;);
+        String choice = scanner.next();
+
+        CashSuper cashSuper = CashFactroy.createCashAdacept(choice);
+
+        System.out.println(&quot;优惠后的价格为：&quot;);
+        System.out.println(cashSuper.acceptCash(money));
+
+    }
+
+}</code></pre></figure>
+<h2 id="优缺点及适用环境">优缺点及适用环境<a class="anchor" href="#优缺点及适用环境" aria-hidden="true">#</a></h2>
+<p><strong>简单工厂模式的优点</strong></p>
+<p>（1）工厂类包含必要的逻辑判断，可以决定在什么时候创建哪一个产品的实例。客户端可以免除直接创建产品对象的职责</p>
+<p>（2）客户端无需知道所创建具体产品的类名，只需知道参数即可</p>
+<p>（3）也可以引入配置文件，在不修改客户端代码的情况下更换和添加新的具体产品类。</p>
+<p><strong>简单工厂模式的缺点</strong></p>
+<p>（1）工厂类集中了所有产品的创建逻辑，职责过重，一旦异常，整个系统将受影响</p>
+<p>（2）使用简单工厂模式会增加系统中类的个数(引入新的工厂类)，增加系统的复杂度和理解难度</p>
+<p>（3）系统扩展困难，一旦增加新产品不得不修改工厂逻辑，在产品类型较多时，可能造成逻辑过于复杂</p>
+<p>（4）简单工厂模式使用了static工厂方法，造成工厂角色无法形成基于继承的等级结构。</p>
+<p><strong>简单工厂模式的适用环境</strong></p>
+<p>(1)工厂类负责创建对的对象比较少，因为不会造成工厂方法中的业务逻辑过于复杂</p>
+<p>(2)客户端只知道传入工厂类的参数，对如何创建对象不关心</p>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="wcpuqlbywfcpxxlw.html"><span>← 更新一篇</span><b>策略模式</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#定义">定义</a></li><li class="toc-l2"><a href="#ltfont-stylecolorrgb77-77-77gt结构和实现ltfontgt">&amp;lt;font style=&quot;color:rgb(77, 77, 77);&quot;&amp;gt;结构和实现&amp;lt;/font&amp;gt;</a></li><li class="toc-l2"><a href="#优缺点及适用环境">优缺点及适用环境</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

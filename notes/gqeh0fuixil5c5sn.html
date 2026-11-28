@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>责任链模式 · 月笔记</title>
+<meta name="description" content="责任链模式定义：使多个对象都有机会处理请求，从而避免请求的发送者和接收者之间的耦合关系。将这些对象连成一条链，并沿着这条链传递该请求，知道有一个对象处理它为止 它通过将请求沿着一条处理链传递，直到某个对象处理它为止。这种模式的核心思想是 解耦请求的发送者和接收者 ，使多个对象都有机会处理请求，避免请求发送者与具体处理者之间的紧耦合。 问题…">
+<meta property="og:title" content="责任链模式 · 月笔记">
+<meta property="og:description" content="责任链模式定义：使多个对象都有机会处理请求，从而避免请求的发送者和接收者之间的耦合关系。将这些对象连成一条链，并沿着这条链传递该请求，知道有一个对象处理它为止 它通过将请求沿着一条处理链传递，直到某个对象处理它为止。这种模式的核心思想是 解耦请求的发送者和接收者 ，使多个对象都有机会处理请求，避免请求发送者与具体处理者之间的紧耦合。 问题…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/gqeh0fuixil5c5sn.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/gqeh0fuixil5c5sn.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=安全开发">安全开发</a>
+      <span>/</span><span class="crumb-current">安全开发 / 设计模式</span>
+    </nav>
+    <h1>责任链模式</h1>
+    <div class="article-meta">
+      <span>2026-03-11</span><span class="dot">·</span>
+      <span>5923 字</span><span class="dot">·</span>
+      <span>约 13 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/gqeh0fuixil5c5sn" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<p>责任链模式定义：使多个对象都有机会处理请求，从而避免请求的发送者和接收者之间的耦合关系。将这些对象连成一条链，并沿着这条链传递该请求，知道有一个对象处理它为止</p>
+<p> 它通过将请求沿着一条处理链传递，直到某个对象处理它为止。这种模式的核心思想是 <strong>解耦请求的发送者和接收者</strong>，使多个对象都有机会处理请求，避免请求发送者与具体处理者之间的紧耦合。  </p>
+<h1 id="问题的提出">问题的提出<a class="anchor" href="#问题的提出" aria-hidden="true">#</a></h1>
+<p>假设你正在为一家公司开发一个OA（办公自动化）系统，其中一个核心功能是<strong>处理员工的出差报销申请</strong>。</p>
+<p>公司的审批规则如下：</p>
+<ul><li>报销金额 <strong>≤ 1000元</strong>，由<strong>直属主管（Manager）</strong>审批即可。</li><li>报销金额 <strong>&gt; 1000元 且 ≤ 5000元</strong>，主管审批不了，需要提交给<strong>部门总监（Director）</strong>审批。</li><li>报销金额 <strong>&gt; 5000元</strong>，总监也审批不了，需要提交给<strong>总经理（CEO）</strong>亲自审批。</li></ul>
+<h1 id="责任链设计模式">责任链设计模式<a class="anchor" href="#责任链设计模式" aria-hidden="true">#</a></h1>
+<p>由于要用一系列类来处理一个请求，这些类之间就是一个松散的耦合，而唯一的联系就是类之间共同处理的请求。</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1773212168507-948a121a-6404-493a-ac22-cefe53c488bf.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h2 id="关键角色">关键角色<a class="anchor" href="#关键角色" aria-hidden="true">#</a></h2>
+<ul><li>抽象处理者角色：定义一个处理请求的接口或者抽象类。可以定义一个方法，以设定和返回对下一节点的引用</li><li>具体处理者角色：具体处理者接收到请求后，可以选择奖请求处理完毕，或者将请求传递给下一节点</li><li>客户角色：负责形成具体处理者的节点功能链，并传递初始请求</li></ul>
+<h2 id="示例代码">示例代码<a class="anchor" href="#示例代码" aria-hidden="true">#</a></h2>
+<p>请求类</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">//请求类
+public class Request {
+
+    int day;
+
+    public Request(int day) {
+        this.day = day;
+    }
+}</code></pre></figure>
+<p>抽象处理者类</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">public abstract class Handler {
+
+    //定义后继处理者变量
+    private Handler next;
+
+    public void setNext(Handler next) {
+        this.next = next;
+    }
+
+    public Handler getNext() {
+        return next;
+    }
+
+    //定义抽象请求方法，判断请求是否被处理
+    public abstract boolean handler(Request req);
+}</code></pre></figure>
+<p>具体处理者--组长类</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">//组长类
+public class ZuZhang extends Handler{
+    //最大处理天数
+    static int limit = 1;
+
+    @Override
+    public boolean handler(Request req) {
+        if (req.day &lt;= limit) {
+            System.out.println(&quot;zuzhang agrees the request&quot;);
+            return true;
+        }
+        return getNext().handler(req);
+    }
+}</code></pre></figure>
+<p>具体处理者--主任类</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">//主任类
+public class ZhuRen extends Handler{
+    static int limit = 2;
+    @Override
+    public boolean handler(Request req) {
+        if (req.day &lt;= limit) {
+            System.out.println(&quot;zhuren agress the request&quot;);
+            return true;
+        }
+        return getNext().handler(req);
+    }
+}</code></pre></figure>
+<p>具体处理者--经理类</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">//经理类
+public class JingLi extends Handler {
+    @Override
+    public boolean handler(Request req) {
+        System.out.println(&quot;jingli agress the request&quot;);
+        return true;
+    }
+}</code></pre></figure>
+<p>客户角色类</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">//定义客户角色
+public class Client {
+
+    private Handler one = new ZuZhang();
+    private Handler two = new ZhuRen();
+    private Handler three = new JingLi();
+
+    //定义整体责任链
+    public void createChain() {
+        one.setNext(two);
+        two.setNext(three);
+    }
+
+    //定义初始请求
+    public void handler(Request req) {
+        one.handler(req);
+    }
+
+}</code></pre></figure>
+<p>测试类</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">public class Test {
+    public static void main(String[] args) {
+        //初始请求
+        Request request = new Request(3);
+        Client client = new Client();
+        //创建责任链
+        client.createChain();
+        //给定初始请求
+        client.handler(request);
+    }
+}</code></pre></figure>
+<h2 id="反射技术">反射技术<a class="anchor" href="#反射技术" aria-hidden="true">#</a></h2>
+<p>上述的责任链是固定的，如果需求发生变化，就需要在客户角色类中添加或删除节点，不易于维护。我们可以通过“配置文件+反射”技术来达到不修改程序，又能满足需求</p>
+<p><strong>配置文件格式</strong></p>
+<p>在本包中添加，键为chain，值为各个节点类的全限定名，由逗号分隔，顺序为责任链节点对象的顺序</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">chain = moon5.fun.designMode.ResponsibilityChain.ZuZhang,moon5.fun.designMode.ResponsibilityChain.ZhuRen,moon5.fun.designMode.ResponsibilityChain.JingLi</code></pre></figure>
+<p><strong>修改后的客户角色类</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun.designMode.ResponsibilityChain;
+
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.util.Properties;
+
+//定义客户角色
+public class Client {
+
+    private Handler[] handlers;
+
+    public void createChain() throws  Exception {
+        //读取配置文件
+        InputStream rs = this.getClass().getResourceAsStream(&quot;/config.txt&quot;);
+        if (rs == null) {
+            throw new RuntimeException(&quot;找不到配置文件&quot;);
+        }
+        Properties p = new Properties();
+        p.load(rs);
+
+        //获取所有责任链
+        String chains = p.getProperty(&quot;chain&quot;);
+        String unit[] = chains.split(&quot;,&quot;);
+
+        //初始化责任链数组
+        int len = unit.length;
+        handlers = new Handler[len];
+
+        //利用反射初始化所有责任链对象
+        for (int i = 0; i &lt; unit.length; i++) {
+            handlers[i] = (Handler) Class.forName(unit[i]).newInstance();
+        }
+
+        //设置节点前后关系
+        for (int n = 0; n &lt; unit.length - 1; n++) {
+            handlers[n].setNext(handlers[n + 1]);
+        }
+
+        rs.close();
+    }
+
+    public void handler(Request req) {
+        handlers[0].handler(req);
+    }
+
+}</code></pre></figure>
+<h2 id="回调技术">回调技术<a class="anchor" href="#回调技术" aria-hidden="true">#</a></h2>
+<p>回调技术简单来说就是类对象方法之间相互调用，利用回调技术也能实现责任链模式</p>
+<h3 id="同步回调">同步回调<a class="anchor" href="#同步回调" aria-hidden="true">#</a></h3>
+<p>模拟Tomcat Servlet Filter</p>
+<p><strong>1：定义request和response</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">//模拟请求
+public class Request {
+    public Request() {
+    }
+    public String request = &quot;请求数据&quot;;
+}
+
+
+//模拟响应
+public class Response {
+    public Response() {}
+    public String response = &quot;响应数据&quot;;
+}</code></pre></figure>
+<p><strong>2：定义抽象过滤接口</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">public interface Filter {
+    void doFilter(Request req, Response rep, FilterChain chain);
+}</code></pre></figure>
+<p><strong>3：定义过滤器链</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">public class FilterChain {
+    //定义责任链集合
+    private List&lt;Filter&gt; filters = new ArrayList&lt;&gt;();
+    //定义当前节点索引
+    private int index;
+
+    //链式调用添加Filter
+    public FilterChain addFilter(Filter filter) {
+        filters.add(filter);
+        return this; //返回本身，方便回调
+    }
+
+    public void chainDoFilter(Request req, Response rep) {
+        //如果节点索引是最后一个，结束回调
+        if (index == filters.size()) {
+            System.out.println(&quot;回调结束&quot;);
+            return;
+        }
+
+        //获取当前filter
+        Filter filter = filters.get(index);
+        index++;
+
+        //执行当前filter，并将链条对象传进去
+        filter.doFilter(req, rep, this);
+    }
+
+
+}</code></pre></figure>
+<p><strong>4：定义具体过滤器--日志过滤器，安全过滤器</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">//日志过滤器
+public class LogFilter implements Filter{
+    @Override
+    public void doFilter(Request req, Response rep, FilterChain chain) {
+        //前置处理：请求进入时
+        System.out.println(&quot;记录请求日志&quot;);
+
+        //回调链条，放行给下一个过滤器
+        chain.chainDoFilter(req, rep);
+
+        //后置处理，响应回去时
+        System.out.println(&quot;记录响应日志&quot;);
+    }
+}</code></pre></figure>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">
+//安全过滤器
+public class AuthFilter implements Filter{
+    @Override
+    public void doFilter(Request req, Response rep, FilterChain chain) {
+        System.out.println(&quot;检验token是否合法&quot;);
+        chain.chainDoFilter(req, rep);
+        System.out.println(&quot;为响应头添加安全跨域标识&quot;);
+    }
+}</code></pre></figure>
+<p><strong>5：测试类</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">public class Client {
+
+    public static void main(String[] args) {
+        //定义请求和响应对象
+        Request req = new Request();
+        Response rep = new Response();
+        //定义过滤器对象
+        Filter logFilter = new LogFilter();
+        Filter authFilter = new AuthFilter();
+        //定义过滤器链对象
+        FilterChain chain = new FilterChain();
+        //添加过滤器
+        chain.addFilter(logFilter);
+        chain.addFilter(authFilter);
+        //执行过滤
+        chain.chainDoFilter(req, rep);}
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1773229550070-d10d995e-8a36-4a11-8a92-f171ec66f182.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="异步回调">异步回调<a class="anchor" href="#异步回调" aria-hidden="true">#</a></h3>
+<p>同步回调如果具体处理者花费的时间太多，那么程序就不能执行其他功能了，我们可以通过多线程技术来实现异步回调，即可解决这个问题</p>
+<p>主要修改过滤器链并添加线程类</p>
+<p><strong>过滤器链</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun.designMode.ResponsibilityChain.filter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class FilterChain2 {
+
+    private List&lt;Filter&gt; filters = new ArrayList&lt;&gt;();
+    private  int index;
+
+    public FilterChain2 addFilter(Filter filter) {
+        filters.add(filter);
+        return this;
+    }
+
+    public void chainDoFilter(Request req, Response rep) {
+        if (index == filters.size()) {
+            System.out.println(&quot;回调结束&quot;);
+            return;
+        }
+
+        Filter filter = filters.get(index);
+        index++;
+
+        //开启线程
+        MyThread myThread = new MyThread(req, rep, filter, this);
+        myThread.start();
+    }
+
+}</code></pre></figure>
+<p><strong>线程类</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun.designMode.ResponsibilityChain.filter;
+
+public class MyThread extends Thread{
+    Request req;
+    Response rep;
+    Filter filter;
+    FilterChain2 fc;
+
+    public MyThread(Request req,  Response rep, Filter filter, FilterChain2 fc) {
+        this.fc = fc;
+        this.rep = rep;
+        this.filter = filter;
+        this.req = req;
+    }
+
+    public void run() {
+        filter.doFilter(req, rep, fc);
+    }
+}</code></pre></figure>
+<p><strong>模拟请求超时，查看程序是否能正常运行</strong></p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1773230781419-15bf35d5-40fa-41be-8954-7d08d7325504.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1773230793286-2bd53d76-fb0e-4eaf-b41d-130cd5f65763.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1773230800557-01658e6a-66ff-4b61-b136-46f0b65da92d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="ug56liavl343mmb9.html"><span>← 更新一篇</span><b>注解详解</b></a><a class="pager-item next" href="zatgshgzz7nkdo9q.html"><span>更早一篇 →</span><b>设计模式与Java安全</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#关键角色">关键角色</a></li><li class="toc-l2"><a href="#示例代码">示例代码</a></li><li class="toc-l2"><a href="#反射技术">反射技术</a></li><li class="toc-l2"><a href="#回调技术">回调技术</a></li><li class="toc-l3"><a href="#同步回调">同步回调</a></li><li class="toc-l3"><a href="#异步回调">异步回调</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

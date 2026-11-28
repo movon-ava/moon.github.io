@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JeecgBoot安全审计报告_白盒漏洞挖掘思路_2026-08-17 · 月笔记</title>
+<meta name="description" content="JeecgBoot 3.9.3 安全审计报告（白盒漏洞挖掘思路） 审计元信息 项目 内容 --- --- 审计对象 F:\codeAudit\JeecgBoot （JeecgBoot 3.9.3，Spring Boot 4.1.0，Java 17） 审计方式 源码静态审计 + 依赖 Jar 反编译验证 + 关键逻辑实证（JDBC URL…">
+<meta property="og:title" content="JeecgBoot安全审计报告_白盒漏洞挖掘思路_2026-08-17 · 月笔记">
+<meta property="og:description" content="JeecgBoot 3.9.3 安全审计报告（白盒漏洞挖掘思路） 审计元信息 项目 内容 --- --- 审计对象 F:\codeAudit\JeecgBoot （JeecgBoot 3.9.3，Spring Boot 4.1.0，Java 17） 审计方式 源码静态审计 + 依赖 Jar 反编译验证 + 关键逻辑实证（JDBC URL…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/oq4w1rxge1qruyn5.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/oq4w1rxge1qruyn5.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=代码审计">代码审计</a>
+      <span>/</span><span class="crumb-current">代码审计 / 开源项目审计 / jeecg boot</span>
+    </nav>
+    <h1>JeecgBoot安全审计报告_白盒漏洞挖掘思路_2026-08-17</h1>
+    <div class="article-meta">
+      <span>2026-08-17</span><span class="dot">·</span>
+      <span>6841 字</span><span class="dot">·</span>
+      <span>约 15 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/oq4w1rxge1qruyn5" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="jeecgboot-393-安全审计报告白盒漏洞挖掘思路">JeecgBoot 3.9.3 安全审计报告（白盒漏洞挖掘思路）<a class="anchor" href="#jeecgboot-393-安全审计报告白盒漏洞挖掘思路" aria-hidden="true">#</a></h1>
+<h2 id="审计元信息">审计元信息<a class="anchor" href="#审计元信息" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody><tr><td>审计对象</td><td><code>F:\codeAudit\JeecgBoot</code>（JeecgBoot 3.9.3，Spring Boot 4.1.0，Java 17）</td></tr><tr><td>审计方式</td><td>源码静态审计 + 依赖 Jar 反编译验证 + 关键逻辑实证（JDBC URL 解析）+ 官方 master 对照</td></tr><tr><td>审计时间</td><td>2026-08-17</td></tr><tr><td>审计结果</td><td>确认存在高危漏洞 2 项、高危越权 2 项、中危风险若干；经典历史漏洞多数已修复或收敛</td></tr><tr><td>工作区状态</td><td>本次为只读审计，未修改项目任何文件（<code>git status</code> 干净）</td></tr></tbody></table></div>
+<p>本报告参考语雀《JEECG-白盒漏洞挖掘》系列思路组织：先梳理对外攻击面，再按历史经典漏洞清单逐点核对 3.9.3 源码，最后对仍存在的问题给出证据与修复优先级。</p>
+<h2 id="一结论摘要">一、结论摘要<a class="anchor" href="#一结论摘要" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>问题</th><th>风险等级</th><th>状态</th></tr></thead><tbody><tr><td>1</td><td>JimuReport 2.5.0 报表未授权导出（<code>POST /jmreport/auto/export</code> 等）</td><td>严重</td><td>未修复</td></tr><tr><td>2</td><td>JDBC URL 危险参数黑名单可被 URL 编码绕过（后台 RCE 前置）</td><td>严重（需后台权限）</td><td>未修复</td></tr><tr><td>3</td><td>OpenAPI 凭据管理接口无权限控制，任意登录用户可增删改查 AK/SK</td><td>高</td><td>未修复</td></tr><tr><td>4</td><td><code>/sys/selectDepart</code> 可跨用户/跨租户写库，无归属校验</td><td>高</td><td>未修复</td></tr><tr><td>5</td><td>SSRF 防护不完整：仅拦 loopback/link-local，放行 RFC1918，重定向不复查</td><td>中</td><td>部分修复</td></tr><tr><td>6</td><td>默认口令/硬编码密钥：JWT、signatureSecret、Druid、Knife4j</td><td>中高（配置类）</td><td>需运维整改</td></tr></tbody></table></div>
+<h2 id="二攻击面梳理对应语雀对外服务整理">二、攻击面梳理（对应语雀《对外服务整理》）<a class="anchor" href="#二攻击面梳理对应语雀对外服务整理" aria-hidden="true">#</a></h2>
+<h3 id="21-服务暴露面">2.1 服务暴露面<a class="anchor" href="#21-服务暴露面" aria-hidden="true">#</a></h3>
+<ul><li>该系统对外仅暴露 8088 一个 Web 端口，无其他独立对外服务端口；攻击面集中在 HTTP 接口。</li><li>依赖组件：JimuReport 2.5.0（报表）、Druid（监控）、Knife4j（接口文档）、Redis（会话/缓存）。</li></ul>
+<h3 id="22-免登录anon接口清单shiroconfigjava80-128">2.2 免登录（anon）接口清单（<code>ShiroConfig.java:80-128</code>）<a class="anchor" href="#22-免登录anon接口清单shiroconfigjava80-128" aria-hidden="true">#</a></h3>
+<p>审计重点的免鉴权入口：</p>
+<div class="table-wrap"><table><thead><tr><th>路径</th><th>风险说明</th></tr></thead><tbody><tr><td><code>/jmreport/**</code></td><td>整段 anon；叠加 JimuReport 自身 <code>@JimuNoLoginRequired</code>，构成未授权访问（见 4.1）</td></tr><tr><td><code>/sys/common/static/**</code>、<code>/sys/common/pdf/**</code>、<code>/generic/**</code></td><td>静态资源/预览免 token，已做下载类型校验</td></tr><tr><td><code>/openapi/call/**</code></td><td>开放平台调用免 token，凭据泄露后可直接被滥用</td></tr><tr><td><code>/sys/user/checkOnlyUser</code></td><td>用户名枚举</td></tr><tr><td><code>/sys/login</code>、<code>/sys/mLogin</code>、<code>/sys/thirdLogin/**</code>、<code>/sys/sms</code>、<code>/sys/phoneLogin</code></td><td>登录/认证相关</td></tr><tr><td><code>/druid/**</code>、<code>/swagger**/**</code>、<code>/v3/**</code>、<code>/doc.html</code></td><td>监控与接口文档入口（见 4.6）</td></tr></tbody></table></div>
+<h2 id="三经典漏洞点逐一核对白盒思路核心">三、经典漏洞点逐一核对（白盒思路核心）<a class="anchor" href="#三经典漏洞点逐一核对白盒思路核心" aria-hidden="true">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>经典漏洞点</th><th>历史风险</th><th>3.9.3 现状</th><th>证据</th></tr></thead><tbody><tr><td><code>queryFieldBySql</code> 数据集 SQL 解析 RCE</td><td>直接拼接 SQL 导致注入/RCE</td><td>已收敛：纳入低代码防火墙，prod 模式仅 admin/lowdeveloper 可用；但 dev 模式默认放开，且 <code>JdbcSecurityUtil</code> 黑名单可编码绕过</td><td><code>LowCodeUrlsEnum.java:64</code>、<code>LowCodeModeInterceptor.java</code></td></tr><tr><td><code>testConnection</code> 数据源连接测试 RCE</td><td>恶意 JDBC URL 触发反序列化 RCE</td><td><code>/sys/dataSource</code> 已移除 testConnection；<code>bigscreen/drag</code> 的 testConnection 走 <code>JdbcSecurityUtil.validate</code>，但黑名单可编码绕过</td><td><code>LowCodeUrlsEnum.java:52/62</code>、<code>SysDataSourceController.java:129/151</code></td></tr><tr><td><code>jmreport/loadTableData</code> SSTI 注入</td><td>报表模板 SSTI</td><td>JimuReport 2.5.0 仍引入；更严重的是 <code>auto/export</code> 免登录导出（见 4.1）</td><td>Jar 反编译（见第五章）</td></tr><tr><td><code>queryTableData</code> SQL 注入</td><td>表/字段直接拼接</td><td>已修复：表名、字段过 <code>getSqlInjectTableName</code> 白名单 + 表字典白名单/黑名单 + <code>filterContentMulti</code></td><td><code>SysDictServiceImpl.java:710-735</code></td></tr><tr><td><code>getDictItemsByTable</code> SQL 注入</td><td>表/字段直接拼接</td><td>已移除（代码被注释）</td><td><code>NgAlainController.java:82-83</code></td></tr><tr><td><code>loadDict</code> keyword 盲注（Issue #9491）</td><td>keyword 未转义直接拼 SQL</td><td>已修复：单引号转义 <code>&#x27;&#x27;</code>；<code>[orderby:字段,方向]</code> 用 <code>getSqlInjectField/getSqlInjectOrderType</code> 白名单（Issue #9570）</td><td><code>SysDictServiceImpl.java:556-580</code></td></tr><tr><td><code>qurestSql</code> SQL 注入</td><td>任意 SQL 执行</td><td>3.9.3 已移除该端点（全仓库无匹配）</td><td>全仓库检索</td></tr><tr><td><code>sys/duplicate/check</code> 注入</td><td>表名/字段注入</td><td>已修复：白名单 + <code>filterContentMulti</code> + 表字典白名单/黑名单</td><td><code>SysDictServiceImpl.java:77-108</code></td></tr><tr><td><code>commonController</code> 任意文件上传</td><td>可上传 jsp/php 等 WebShell</td><td>已加后缀白名单 + 文件头校验（jsp/php/class/sql 头被拒）；但 <code>svg</code> 仍在白名单，存在存储型 XSS 面</td><td><code>CommonController.java:66/75</code>、<code>SsrfFileTypeFilter.java:24-56</code></td></tr><tr><td>任意文件下载/路径遍历</td><td>读取任意文件</td><td>已加固：下载接口不再 anon，静态资源下载校验文件类型</td><td><code>ShiroConfig.java:102-106</code>、<code>SsrfFileTypeFilter.checkDownloadFileType</code></td></tr></tbody></table></div>
+<p>结论：语雀/公开情报中的经典 SQL 注入与上传漏洞点，在 3.9.3 大多已修复；当前真正仍然成立的高危问题集中在 JimuReport 组件、JDBC 数据源校验、OpenAPI 越权与 selectDepart 越权，详见第四章。</p>
+<h2 id="四确认仍存在的问题详情与证据">四、确认仍存在的问题（详情与证据）<a class="anchor" href="#四确认仍存在的问题详情与证据" aria-hidden="true">#</a></h2>
+<h3 id="41-jimureport-250-未授权报表导出-严重cve-2026-58375">4.1 JimuReport 2.5.0 未授权报表导出 —— 严重（CVE-2026-58375）<a class="anchor" href="#41-jimureport-250-未授权报表导出-严重cve-2026-58375" aria-hidden="true">#</a></h3>
+<ul><li>依赖实际为 <code>jimureport-spring-boot4-starter:2.5.0</code>（jeecg Maven 仓库中唯一 2.5.x 版本，官方暂无修复版）。</li><li>证据链：<ol><li><code>ShiroConfig.java:142</code> 将 <code>/jmreport/**</code> 配置为 <code>anon</code>（Shiro 不做鉴权）；</li><li>反编译 Jar 确认 <code>JimuReportAutoController</code> 的 <code>POST /jmreport/auto/export</code> 标注 <code>@JimuNoLoginRequired</code>；</li><li><code>JimuReportTokenInterceptor.preHandle</code> 对 <code>@JimuNoLoginRequired</code> 直接跳过 token 校验；</li><li>攻击者可未认证遍历报表 ID，导出任意报表完整内容（含报表 SQL 查询结果与数据源中嵌入的凭据）。</li></ol></li><li>同 Jar 内其他免登录端点：<code>GET /jmreport/excelQueryByTemplate</code>、<code>GET /jmreport/query/report/folder/template</code>（模板列表泄露）、<code>GET /jmreport/verificationToken</code>、<code>GET /jmreport/img/**</code>。</li><li>修复方向：升级 JimuReport（暂无 2.5.1）；或反向代理/WAF 层封锁上述免登录端点，并将 <code>/jmreport/**</code> 从 Shiro anon 中移除、接入统一鉴权。</li></ul>
+<h3 id="42-jdbc-url-危险参数黑名单可-url-编码绕过-严重后台-rce-前置">4.2 JDBC URL 危险参数黑名单可 URL 编码绕过 —— 严重（后台 RCE 前置）<a class="anchor" href="#42-jdbc-url-危险参数黑名单可-url-编码绕过-严重后台-rce-前置" aria-hidden="true">#</a></h3>
+<ul><li><code>JdbcSecurityUtil.validate()</code> 只对原始 URL 做 <code>toLowerCase().contains()</code> 黑名单匹配，未先做 URL 解码。</li><li>实证（mysql-connector-j 8.0.32，测试类：<code>%TEMP%\jimureport_audit\JdbcUrlTest.java</code>）：<ul><li>输入 <code>jdbc:mysql://127.0.0.1:3306/db?%61utoDeserialize=true</code>：黑名单匹配返回 false，但驱动解析后的属性为 <code>autoDeserialize=true</code>；</li><li>输入 <code>...?%71ueryInterceptors=com.mysql.cj.jdbc.interceptors.ServerStatusDiffInterceptor</code>：同样绕过黑名单且被驱动识别。</li></ul></li><li>受影响入口：<code>/sys/dataSource/add|edit</code>（<code>SysDataSourceController.java:129/151</code>）、大屏/仪表盘数据源新增与连接测试、<code>DynamicDBUtil.getJdbcDataSource</code> 二次校验同样可绕过。</li><li>利用前提：具有多数据源管理（或大屏/报表数据源）权限的登录用户。配合恶意 MySQL 服务端 <code>autoDeserialize + queryInterceptors + detectCustomCollations</code> 可触发反序列化 RCE。</li><li>修复方向：对 URL 解码后再匹配参数名与危险值黑名单，并禁止 <code>autoDeserialize/queryInterceptors/customInterceptors</code> 等参数。</li></ul>
+<h3 id="43-openapi-凭据管理接口无权限控制-高cve-2026-58377">4.3 OpenAPI 凭据管理接口无权限控制 —— 高（CVE-2026-58377）<a class="anchor" href="#43-openapi-凭据管理接口无权限控制-高cve-2026-58377" aria-hidden="true">#</a></h3>
+<ul><li><code>OpenApiAuthController</code>（<code>/openapi/auth/*</code>）与 <code>OpenApiPermissionController</code>（<code>/openapi/permission/*</code>）类与方法均无 <code>@RequiresPermissions/@RequiresRoles</code>，任意登录用户可对 OpenAPI AK/SK 做完整增删改查。</li><li><code>/openapi/call/**</code> 又是 <code>anon</code>，攻击者拿到凭据即可调用开放接口。</li><li>已与官方 GitHub master 同文件对比：master 同样无权限注解（公开 CVE 描述中“3.9.3 已修复”与源码不符）。</li><li>修复方向：为 <code>/openapi/auth/**</code>、<code>/openapi/permission/**</code> 补充 Shiro 权限注解（仅管理员）。</li></ul>
+<h3 id="44-sysselectdepart-跨用户跨租户上下文注入-高cve-2026-9580-疑似未修">4.4 <code>/sys/selectDepart</code> 跨用户/跨租户上下文注入 —— 高（CVE-2026-9580 疑似未修）<a class="anchor" href="#44-sysselectdepart-跨用户跨租户上下文注入-高cve-2026-9580-疑似未修" aria-hidden="true">#</a></h3>
+<ul><li><code>LoginController.selectDepart</code>（PUT <code>/sys/selectDepart</code>，<code>LoginController.java:287-288</code>）接受请求体任意 <code>username</code>，配合 <code>orgCode</code>/<code>loginTenantId</code> 直接调用 <code>updateUserDepart</code> 写库，无归属校验。</li><li>可修改他人当前登录部门/租户；多租户 + 数据权限场景下可越权或制造 DoS。</li><li>已与官方 master 对比：本地与 master 代码一致，均未加归属校验。</li><li>修复方向：强制使用当前登录用户名，并校验 <code>orgCode</code>/<code>loginTenantId</code> 归属当前用户。</li></ul>
+<h3 id="45-ssrf-防护不完整-中">4.5 SSRF 防护不完整 —— 中<a class="anchor" href="#45-ssrf-防护不完整-中" aria-hidden="true">#</a></h3>
+<ul><li><code>SsrfFileTypeFilter.checkSsrfHttpUrl</code>（<code>SsrfFileTypeFilter.java:317-346</code>）仅拦截 loopback（127.x/::1）与 link-local（169.254.x、fe80:），明确放行 RFC1918 内网（10/172.16/192.168），用于兼容企业内网文件服务。</li><li>下载使用 <code>HttpURLConnection</code> 默认跟随重定向且不重新校验目标，存在“公网域名 → 重定向 169.254.169.254 / 内网”绕过及 DNS 重绑定（TOCTOU）风险。</li><li>涉及：<code>/sys/common/uploadImgByHttp</code>、<code>/airag/chat/send</code> 附件解析、<code>FileDownloadUtils</code> 等。</li></ul>
+<h3 id="46-配置类风险-中高">4.6 配置类风险 —— 中高<a class="anchor" href="#46-配置类风险-中高" aria-hidden="true">#</a></h3>
+<ol><li>JWT 签名密钥即用户密码哈希（<code>JwtUtil.sign(username, syspassword)</code>）：默认/弱口令用户可被离线伪造 token。</li><li><code>jeecg.signatureSecret: dd05f1c54d63749eda95f9fa6d49v442a</code> 硬编码于 dev/prod yml 及 <code>db/tables_nacos.sql</code>，公网可获取，可用于伪造接口签名。</li><li>Druid 监控：<code>/druid/**</code> 为 anon，prod 默认 <code>stat-view-servlet.enabled=true</code> 且 <code>loginUsername=admin / loginPassword=123456</code>。</li><li>Knife4j/Swagger：<code>/swagger**/**</code>、<code>/v3/**</code> 为 anon，prod 默认 basic 口令 <code>jeecg/jeecg1314</code>（硬编码）。</li><li>未认证信息接口：<code>/sys/user/checkOnlyUser</code> 为 anon（用户名枚举）。</li><li>低代码默认配置：dev 环境 <code>lowCodeMode=dev</code>、<code>dataSourceSafe=false</code>，任何登录用户可访问 SQL 解析/数据源类接口；prod 配置已开启防护（仅 admin/lowdeveloper）。</li></ol>
+<h2 id="五验证测试记录">五、验证测试记录<a class="anchor" href="#五验证测试记录" aria-hidden="true">#</a></h2>
+<ol><li><strong>JDBC URL 编码绕过（实机验证）</strong>：使用 mysql-connector-j 8.0.32 编写最小测试类，解析 <code>%61utoDeserialize=true</code> 与 <code>%71ueryInterceptors=...</code> 两种编码 URL，确认黑名单放行但驱动识别危险参数。</li><li><strong>JimuReport Jar 反编译</strong>：从 jeecg Maven 仓库下载 <code>jimureport-spring-boot4-starter-2.5.0.jar</code>，<code>javap -v</code> 确认 <code>POST /jmreport/auto/export</code> 带 <code>@JimuNoLoginRequired</code>，并确认拦截器跳过逻辑；同时确认同 Jar 其他免登录端点。</li><li><strong>官方 master 对照</strong>：<code>LoginController</code>、<code>OpenApiAuthController</code>、<code>OpenApiPermissionController</code>、<code>SysDictMapper.xml</code> 等关键文件与官方 GitHub master 一致。</li><li><strong>未搭建完整运行环境</strong>（需 MySQL/Redis/Nacos，且本机 Java 17 环境不完整），未做动态攻击复现；上述 PoC 建议在隔离测试环境验证后再评估。</li></ol>
+<h2 id="六修复优先级建议">六、修复优先级建议<a class="anchor" href="#六修复优先级建议" aria-hidden="true">#</a></h2>
+<ol><li><strong>P0</strong>：封锁 JimuReport 免登录端点（<code>/jmreport/auto/export</code>、<code>/jmreport/excelQueryByTemplate</code> 等），并将 <code>/jmreport/**</code> 移出 Shiro anon；跟进升级 JimuReport 修复版。</li><li><strong>P0</strong>：<code>JdbcSecurityUtil.validate</code> 增加 URL 解码后二次校验，禁止 <code>autoDeserialize</code>、<code>queryInterceptors</code>、<code>customInterceptors</code>、<code>detectCustomCollations</code> 等参数。</li><li><strong>P1</strong>：为 <code>/openapi/auth/**</code>、<code>/openapi/permission/**</code> 补权限注解；<code>/sys/selectDepart</code> 强制使用当前登录用户名并校验归属。</li><li><strong>P1</strong>：更换全部默认口令/密钥（JWT 独立服务端密钥、signatureSecret、Druid、Knife4j），限制 <code>/druid/**</code>、<code>/swagger**/**</code>、<code>/v3/**</code> 网络可达范围。</li><li><strong>P2</strong>：SSRF 加固——重定向后重新校验目标、禁用 DNS 重绑定（校验解析结果与实际连接 IP 一致），评估移除 svg 上传白名单或加 Content-Disposition。</li><li><strong>P2</strong>：生产环境保持 <code>lowCodeMode=prod</code>、<code>dataSourceSafe=true</code>，并对低代码相关接口做操作审计。</li></ol>
+<h2 id="七参考与说明">七、参考与说明<a class="anchor" href="#七参考与说明" aria-hidden="true">#</a></h2>
+<ul><li>语雀原文《6. JEECG-白盒漏洞挖掘》（<code>https://www.yuque.com/pmiaowu/gpy1q8/ltvq65dstthesh0b</code>）正文为前端 JS 渲染且文档接口需登录，本次未能直接抓取正文；已通过同作者公开的《对外服务整理》系列文章及公开“Jeecg-boot 常见漏洞汇总”清单（queryFieldBySql、testConnection、loadTableData SSTI、queryTableData、getDictItemsByTable、qurestSql、commonController 上传等）还原其核对思路，并在本地 3.9.3 源码逐一验证。</li><li>本报告所列 CVE 编号来自公开漏洞情报库/Issue 检索（CVE-2026-58375、CVE-2026-58377、CVE-2026-9580、CVE-2026-8114、CVE-2026-2945、CVE-2026-19000、CVE-2025-14909），与源码比对结论以本报告实际代码证据为准。</li></ul>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="auv6pdsghtgyenut.html"><span>← 更新一篇</span><b>JimuReport未授权导出漏洞报告_CVE-2026-58375_2026-08-17</b></a><a class="pager-item next" href="reibdxl6gt7v7fbg.html"><span>更早一篇 →</span><b>灰盒流量分析</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#审计元信息">审计元信息</a></li><li class="toc-l2"><a href="#一结论摘要">一、结论摘要</a></li><li class="toc-l2"><a href="#二攻击面梳理对应语雀对外服务整理">二、攻击面梳理（对应语雀《对外服务整理》）</a></li><li class="toc-l3"><a href="#21-服务暴露面">2.1 服务暴露面</a></li><li class="toc-l3"><a href="#22-免登录anon接口清单shiroconfigjava80-128">2.2 免登录（anon）接口清单（ShiroConfig.java:80-128）</a></li><li class="toc-l2"><a href="#三经典漏洞点逐一核对白盒思路核心">三、经典漏洞点逐一核对（白盒思路核心）</a></li><li class="toc-l2"><a href="#四确认仍存在的问题详情与证据">四、确认仍存在的问题（详情与证据）</a></li><li class="toc-l3"><a href="#41-jimureport-250-未授权报表导出-严重cve-2026-58375">4.1 JimuReport 2.5.0 未授权报表导出 —— 严重（CVE-2026-58375）</a></li><li class="toc-l3"><a href="#42-jdbc-url-危险参数黑名单可-url-编码绕过-严重后台-rce-前置">4.2 JDBC URL 危险参数黑名单可 URL 编码绕过 —— 严重（后台 RCE 前置）</a></li><li class="toc-l3"><a href="#43-openapi-凭据管理接口无权限控制-高cve-2026-58377">4.3 OpenAPI 凭据管理接口无权限控制 —— 高（CVE-2026-58377）</a></li><li class="toc-l3"><a href="#44-sysselectdepart-跨用户跨租户上下文注入-高cve-2026-9580-疑似未修">4.4 /sys/selectDepart 跨用户/跨租户上下文注入 —— 高（CVE-2026-9580 疑似未修）</a></li><li class="toc-l3"><a href="#45-ssrf-防护不完整-中">4.5 SSRF 防护不完整 —— 中</a></li><li class="toc-l3"><a href="#46-配置类风险-中高">4.6 配置类风险 —— 中高</a></li><li class="toc-l2"><a href="#五验证测试记录">五、验证测试记录</a></li><li class="toc-l2"><a href="#六修复优先级建议">六、修复优先级建议</a></li><li class="toc-l2"><a href="#七参考与说明">七、参考与说明</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

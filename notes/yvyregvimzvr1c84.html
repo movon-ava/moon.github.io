@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>路由规则分析 · 月笔记</title>
+<meta name="description" content="0x01 前言 0x02 确定WEB框架的思路 0x02.1 思路一 - 查看官方文档介绍 0x02.2 思路二 - 通过源代码确定 0x02.3 思路三 - 通过访问站点确定 0x03 构造路由的思路 0x04 解决-jar包内容搜索问题 0x04.1 概述 0x04.2 获取项目jar包 0x04.2.1 思路一(推荐) 0x04.2…">
+<meta property="og:title" content="路由规则分析 · 月笔记">
+<meta property="og:description" content="0x01 前言 0x02 确定WEB框架的思路 0x02.1 思路一 - 查看官方文档介绍 0x02.2 思路二 - 通过源代码确定 0x02.3 思路三 - 通过访问站点确定 0x03 构造路由的思路 0x04 解决-jar包内容搜索问题 0x04.1 概述 0x04.2 获取项目jar包 0x04.2.1 思路一(推荐) 0x04.2…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/yvyregvimzvr1c84.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/yvyregvimzvr1c84.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=代码审计">代码审计</a>
+      <span>/</span><span class="crumb-current">代码审计 / 开源项目审计 / JEECG</span>
+    </nav>
+    <h1>路由规则分析</h1>
+    <div class="article-meta">
+      <span>2026-08-17</span><span class="dot">·</span>
+      <span>8605 字</span><span class="dot">·</span>
+      <span>约 19 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/yvyregvimzvr1c84" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="0x01-前言">0x01 前言<a class="anchor" href="#0x01-前言" aria-hidden="true">#</a></h1>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">在正式代码审计之前,我们必须先了解准备审计的这个项目的WEB接口路由是如何构造的
+因为审计的大部分时间都是在和WEB接口路由打交道,毕竟外部可访问的东西,才是我们可控的</code></pre></figure>
+<h1 id="0x02-确定web框架的思路">0x02 确定WEB框架的思路<a class="anchor" href="#0x02-确定web框架的思路" aria-hidden="true">#</a></h1>
+<h2 id="0x021-思路一---查看官方文档介绍">0x02.1 思路一 - 查看官方文档介绍<a class="anchor" href="#0x021-思路一---查看官方文档介绍" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">这种方式适合开源代码,一般都是会在开发文档的开头介绍清楚
+比如: http://idoc.jeecg.com/1275919</code></pre></figure>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">通过下面这段话基本可以确定,WEB接口路由就是SpringMVC+JSP这种模式</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675097967817-809652fb-b619-4304-95d5-d0a66162e4f5.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h2 id="0x022-思路二---通过源代码确定">0x02.2 思路二 - 通过源代码确定<a class="anchor" href="#0x022-思路二---通过源代码确定" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">访问: ./jeecg/pom.xml
+发现里面有引入了spring-webmvc这个包</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675098580105-fc80bdb4-70ef-4517-99c4-b53403741e89.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">在访问: ./jeecg/src/main/webapp/WEB-INF/web.xml
+发现: &lt;servlet-class&gt;org.springframework.web.servlet.DispatcherServlet&lt;/servlet-class&gt;</code></pre></figure>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">额外知识学习:
+SpringMVC框架,普通情况下先查找一下web.xml,找到SpringMVC的配置文件
+
+它在web.xml中的一般的基础配置如下:
+&lt;servlet&gt;
+    &lt;servlet-name&gt;ServletTestSpringMVC&lt;/servlet-name&gt;
+    &lt;servlet-class&gt;org.springframework.web.servlet.DispatcherServlet&lt;/servlet-class&gt;
+    &lt;init-param&gt;
+        &lt;param-name&gt;contextConfigLocation&lt;/param-name&gt;
+        &lt;param-value&gt;classpath:[xxx].xml&lt;/param-value&gt;
+    &lt;/init-param&gt;
+    &lt;load-on-startup&gt;1&lt;/load-on-startup&gt;
+&lt;/servlet&gt;
+&lt;servlet-mapping&gt;
+    &lt;servlet-name&gt;ServletTestSpringMVC&lt;/servlet-name&gt;
+    &lt;url-pattern&gt;/&lt;/url-pattern&gt;
+&lt;/servlet-mapping&gt;
+其中&lt;param-value&gt;classpath:[xxx].xml&lt;/param-value&gt;
+这个&lt;param-value&gt;标签里面的值是SpringMVC的配置文件
+根据程序员的约定俗成一般名字叫: springmvc.xml/spring-mvc.xml
+
+注意:
+依照规范,当没有显式配置contextConfigLocation时
+程序会自动寻找“/WEB-INF/&lt;servlet-name&gt;-servlet.xml”,作为配置文件
+比如上面的&lt;servlet-name&gt;的值为,ServletTestSpringMVC,所以当没有显式配置时
+程序会自动找到“/WEB-INF/ServletTestSpringMVC-servlet.xml”配置文件</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675098616939-9079ba1c-6697-4a36-923c-e74686e16d38.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">两者结合起来确定WEB接口路由就是SpringMVC+JSP这种模式</code></pre></figure>
+<h2 id="0x023-思路三---通过访问站点确定">0x02.3 思路三 - 通过访问站点确定<a class="anchor" href="#0x023-思路三---通过访问站点确定" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">这个方法在有站点可以访问的情况下会比较快速与舒服,只需要搜索即可确定WEB接口路由与对应WEB框架</code></pre></figure>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">比如如下,抓取个登录接口的请求包,然后通过源码反推路由,在通过搜索引擎确定对应WEB框架</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675099227188-51766c40-8a6e-4967-b9ca-6cf61ce790b2.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">http://192.168.31.32:8088/jeecg_war/loginController.do?checkuser</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675099276977-6d45b356-e914-41f4-a9e4-1cf7abd3734e.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">通过IDEA搜索功能搜索: loginController关键字
+对应文件: ./jeecg/src/main/java/org/jeecgframework/web/system/controller/core/LoginController.java</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675099618660-a22781c2-5bad-4d66-a70d-68049e8cee0b.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675099729513-2da15001-7e05-4893-ad1f-73af23437ca1.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">通过IDEA搜索功能搜索: checkuser关键字
+对应文件: ./jeecg/src/main/java/org/jeecgframework/web/system/controller/core/LoginController.java</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675099902160-78417935-19d3-44a7-b369-ec88ccb9239c.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">提取关键词去搜索引擎搜索:
+@Controller
+@RequestMapping
+
+可以确定是SpringMVC特有的</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675100072748-2ccbecab-d22c-475b-a1dd-0fb852d006e6.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">最终结合起来就确定了,WEB接口路由就是SpringMVC+JSP这种模式</code></pre></figure>
+<h1 id="0x03-构造路由的思路">0x03 构造路由的思路<a class="anchor" href="#0x03-构造路由的思路" aria-hidden="true">#</a></h1>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">现在我们知道了该项目的WEB框架,就可以考虑构造学习路由了</code></pre></figure>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">打开: ./jeecg/src/main/webapp/WEB-INF/web.xml
+这里web.xml明确规定了只有“*.do”或是“/rest/*”结尾的
+才会被SpringMVC的前端调度器拦截,然后根据路由,进入到具体的控制器方法</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675099512342-c4fa50ec-a9be-4e8c-a714-e803798baec1.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">// 这里路由的构造需要注意一个小问题
+// 根据类方法的“@RequestMapping”设置的不同,我们的路由构造也要不同,但是总的就分成两种就是了
+
+// 假设有如下类:
+// 记住这样构造就行
+// 方法一构造的路由: http://127.0.0.1:8088/jeecg_war/AbController.do?c
+// 方法二构造的路由: http://127.0.0.1:8088/jeecg_war/AbController/d.do
+// 方法三构造的路由: http://127.0.0.1:8088/jeecg_war/AbController/e.do
+@Controller
+@RequestMapping(&quot;/AbController&quot;)
+public class AbController {
+    // 方法一
+    @RequestMapping(params = &quot;c&quot;)
+    @ResponseBody
+    public String c() {
+        return &quot;ccc&quot;;
+    }
+
+    // 方法二
+    @RequestMapping(&quot;/d&quot;)
+    @ResponseBody
+    public String d() {
+        return &quot;ddd&quot;;
+    }
+
+    // 方法三
+    @RequestMapping(value = {&quot;e&quot;})
+    @ResponseBody
+    public String e() {
+        return &quot;eee&quot;;
+    }
+}</code></pre></figure>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">如果对于这个路由构造还是不理解的可以访问如下文章,进行学习
+路径: Java安全慢游记-&gt;Java Web基础-&gt;Spring MVC-&gt;Spring MVC Request(请求)-&gt;Spring MVC @Controller和@RequestMapping注解
+链接: https://www.yuque.com/pmiaowu/gpy1q8/km8d0i</code></pre></figure>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">比如下面这个实际例子:
+源码路径: ./jeecg/src/main/java/com/jeecg/demo/controller/JeecgDemoExcelController.java</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675160317619-413eac45-1fd6-43cb-adda-8f1be0f62611.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">注意: 要登录以后才能正常访问
+方法一构造的路由: http://127.0.0.1:8088/jeecg_war/jeecgDemoExcelController.do?upload</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675160633943-d9daea2b-7dd5-4822-9f53-cb2ffe00ecf6.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675160658380-80412674-188c-4173-84fc-5a344bb1053d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">注意: 要登录以后才能正常访问
+方法二构造的路由: http://127.0.0.1:8088/jeecg_war/jeecgDemoExcelController/ftl2word.do</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675160679243-3e820748-62ea-4010-a533-68765b2ffb05.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675160722268-d9c72646-d61a-48c7-861a-81fbd8fb0fb1.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h1 id="0x04-解决-jar包内容搜索问题">0x04 解决-jar包内容搜索问题<a class="anchor" href="#0x04-解决-jar包内容搜索问题" aria-hidden="true">#</a></h1>
+<h2 id="0x041-概述">0x04.1 概述<a class="anchor" href="#0x041-概述" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">问题描述:
+在日常代码审计的时候,如果一个源码它的部分业务是封装成一个jar包的
+那么如果我们想通过编辑器(如:IDEA)去搜索jar包里面的代码内容是不行的
+因为编辑器(如:IDEA)最多只能搜索到jar包的类名与方法名
+此时就容易漏掉jar包里面的这部分路由,这个时候就可以使用该方法解决这个问题
+
+解决思路:
+把需要审计的jar包批量反编译然后导出到一个文件夹中,接着在通过关键字搜索这样就不会漏掉</code></pre></figure>
+<h2 id="0x042-获取项目jar包">0x04.2 获取项目jar包<a class="anchor" href="#0x042-获取项目jar包" aria-hidden="true">#</a></h2>
+<h3 id="0x0421-思路一推荐">0x04.2.1 思路一(推荐)<a class="anchor" href="#0x0421-思路一推荐" aria-hidden="true">#</a></h3>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">注意: 本地测试的话,第一次需要启动项目完成部署,如果源码是从线上环境拉下来的那就不需要
+
+这种就是在实战中常见的了,实战中项目都是部署在apache-tomcat中的
+一般在“./apache-tomcat-*/webapps/项目名/WEB-INF/lib”里面可以见到所有的jar包
+
+比如下图路径: ./apache-tomcat-9.0.48/webapps/jeecg_war/WEB-INF/lib
+把jeecg-*.jar,全部复制出来,等一下要用到
+
+正常情况下把本项目的jar包反编译出来就行,这样比较快,不耗时间
+如果怕遗漏的那就把jar包全部反编译出来也可以,但是这样反编译会很慢,非常耗时间</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675236751945-1ee1e159-b602-417a-9385-2696382bfc39.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="0x0422-思路二推荐">0x04.2.2 思路二(推荐)<a class="anchor" href="#0x0422-思路二推荐" aria-hidden="true">#</a></h3>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">注意: 本地测试的话,第一次需要启动项目完成部署,如果源码是从线上环境拉下来的那就不需要
+
+这种就是在实战中常见的了,实战中项目都是部署在apache-tomcat中的
+一般在“./apache-tomcat-*/webapps/项目名/WEB-INF/lib”里面可以见到所有的jar包</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2024/png/297422/1724809248146-9926d284-cc26-48d7-ba5c-11fa4794f74c.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2024/png/297422/1724752114238-cd9717d9-5b16-4af9-ba4b-12d947a24ff2.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">在进行分析后,发现以“package com.jeecg”开头的路径包含业务代码,因此只需提取符合条件的jar包
+执行如下命令搜索出所有带了业务代码的jar包,然后反编译这些jar包即可: 
+命令: cd ./apache-tomcat-9.0.48/webapps/jeecg_war/
+命令: find ./ -name &quot;*.jar&quot; -exec grep -l &quot;com.jeecg&quot; {} \;</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2024/png/297422/1724755166620-e54cf5af-2aa0-4e49-8453-3056e65f92fe.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="0x0423-思路三">0x04.2.3 思路三<a class="anchor" href="#0x0423-思路三" aria-hidden="true">#</a></h3>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">这个方法适合开源项目的源码,有pom.xml,可以正常下载依赖,并且启动项目的那种
+
+注意: 本地测试的话,第一次需要启动项目完成部署
+
+JEECG项目在使用IDEA本地启动时会在项目的根目录上生成一个target目录
+一般在“./target/项目名/WEB-INF/lib”里面可以见到所有的jar包
+
+比如下图路径: ./jeecg/target/jeecg/WEB-INF/lib
+把jeecg-*.jar,全部复制出来,等一下要用到
+
+正常情况下把本项目的jar包反编译出来就行,这样比较快,不耗时间
+如果怕遗漏的那就把jar包全部反编译出来也可以,但是这样反编译会很慢,非常耗时间</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675235235323-b3db9f12-cd2c-4040-bee3-28a6b7019360.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="0x0424-思路四">0x04.2.4 思路四<a class="anchor" href="#0x0424-思路四" aria-hidden="true">#</a></h3>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">这个方法适合开源项目的源码,有pom.xml,可以正常下载依赖,并且启动项目的那种
+
+通过IDEA里面的Libraries(外部库)查找要导出的jar包的绝对路径然后一个一个收集起来
+
+个人不推荐,因为要一个个找绝对路径,然后复制出来很是麻烦</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675240171810-847a39d8-54d1-43bc-a040-28abf6cc6205.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675240426748-adfadbf0-165a-4eb4-a355-0228de6620e9.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675240628544-3721ee97-e7f9-4def-8f6d-62c7c04d6513.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675241062151-c6576d57-b268-44d8-b838-bb5d723d4035.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h2 id="0x043-反编译jar包">0x04.3 反编译jar包<a class="anchor" href="#0x043-反编译jar包" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">解决方案:
+1. 进入JEECG源码目录,创建一个libCode文件夹(注:你也可以起别的名字,这是我个人习惯而已)
+2. 把所有要解压的“.jar”文件,复制到一个临时的文件夹(例如名字就叫:jarTest)
+3. 把这些“.jar”文件,打包成一个“.zip”文件
+4. 下载jd-gui-xxx.jar(下载地址:https://github.com/java-decompiler/jd-gui/tags)
+5. 打开jd-gui-xxx.jar-&gt;“.zip”文件拖进jd-gui-xxx.jar-&gt;导航栏-&gt;File-&gt;Save ALL Sources
+7. 把这个“zip”里面能看到的所有“zip”全部解压,放到源码目录的libCode文件夹
+7. 打开IDEA,当做正常的“.java”文件进行搜索即可</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675241497623-fc3aa4a3-c31b-455d-94ae-db94508d7f27.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675241807400-71ba9c8a-4ffa-4ca7-b78e-8187cffd3abd.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675241984729-95e18c5a-66a1-4816-95da-5b9cb1809e1d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">jd-gui-xxx.jar会导出一个zip
+把这个zip放到前面在JEECG项目中创建的libCode文件夹里面
+然后进行解压就可以了,后面就是把它们当正常的代码进行搜索</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675242456694-37c2539c-05e0-467c-9f85-7602be9d8fab.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h1 id="0x05-快速搜索路由的思路">0x05 快速搜索路由的思路<a class="anchor" href="#0x05-快速搜索路由的思路" aria-hidden="true">#</a></h1>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">在通过上面的讲解我们学会了如何查找WEB接口路由的思路
+也确定了,该源码就是SpringMVC+JSP这种模式,还知道了如何构造WEB接口路由
+那么假设现在我们想要快速的把该站点所有WEB接口路由都找出来就可以通过该方法</code></pre></figure>
+<h2 id="0x051-通过关键字搜索路由推荐">0x05.1 通过关键字搜索路由(推荐)<a class="anchor" href="#0x051-通过关键字搜索路由推荐" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">无论什么时候,我个人推荐该方法
+
+选项位置: 导航栏-&gt;编辑-&gt;查找-&gt;在路径中查找 / 对准源码顶级目录右键
+快捷键: Shift + Command + F
+
+搜索: @Controller</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675242614145-dece915f-b25d-4697-a40d-f1d8f466f2bc.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675242855784-2c7799e1-f9f7-41a2-82f5-b43852647053.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675243061057-23a47a89-0e33-4f09-b16d-7621f49e8904.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h2 id="0x052-通过idea自动索引路由">0x05.2 通过IDEA自动索引路由<a class="anchor" href="#0x052-通过idea自动索引路由" aria-hidden="true">#</a></h2>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">在源码是完整的并且可以正常启动的情况下,可以使用,但是无法索引到jar包里面的路由
+个人不太推荐,但是前期刚开始审计的时候可以用来确定非jar包里面的路由
+
+选项位置: 导航栏-&gt;视图-&gt;工具窗口-&gt;Endpoints</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675100564357-cb414945-ea1d-4bcc-91d9-61b92fb8912b.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2023/png/297422/1675100878373-7b04f29b-c48b-41cc-be38-d386f87cd558.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h2 id="0x053-通过工具分析">0x05.3 通过工具分析<a class="anchor" href="#0x053-通过工具分析" aria-hidden="true">#</a></h2>
+<p>将war包拖进jar-anayzer这个工具中</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1786945027803-50d6236b-9bff-452c-a3db-8916fbf7fd61.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>可以看到所有的controller和servlet</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1786945149276-fb89248c-6b4b-40d8-b26d-1cff068b13c6.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="reibdxl6gt7v7fbg.html"><span>← 更新一篇</span><b>灰盒流量分析</b></a><a class="pager-item next" href="buk3kpwsuq0f03qf.html"><span>更早一篇 →</span><b>环境搭建</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#0x021-思路一---查看官方文档介绍">0x02.1 思路一 - 查看官方文档介绍</a></li><li class="toc-l2"><a href="#0x022-思路二---通过源代码确定">0x02.2 思路二 - 通过源代码确定</a></li><li class="toc-l2"><a href="#0x023-思路三---通过访问站点确定">0x02.3 思路三 - 通过访问站点确定</a></li><li class="toc-l2"><a href="#0x041-概述">0x04.1 概述</a></li><li class="toc-l2"><a href="#0x042-获取项目jar包">0x04.2 获取项目jar包</a></li><li class="toc-l3"><a href="#0x0421-思路一推荐">0x04.2.1 思路一(推荐)</a></li><li class="toc-l3"><a href="#0x0422-思路二推荐">0x04.2.2 思路二(推荐)</a></li><li class="toc-l3"><a href="#0x0423-思路三">0x04.2.3 思路三</a></li><li class="toc-l3"><a href="#0x0424-思路四">0x04.2.4 思路四</a></li><li class="toc-l2"><a href="#0x043-反编译jar包">0x04.3 反编译jar包</a></li><li class="toc-l2"><a href="#0x051-通过关键字搜索路由推荐">0x05.1 通过关键字搜索路由(推荐)</a></li><li class="toc-l2"><a href="#0x052-通过idea自动索引路由">0x05.2 通过IDEA自动索引路由</a></li><li class="toc-l2"><a href="#0x053-通过工具分析">0x05.3 通过工具分析</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

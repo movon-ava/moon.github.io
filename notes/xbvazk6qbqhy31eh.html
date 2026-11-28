@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Java反射 · 月笔记</title>
+<meta name="description" content="java反射机制 Java反射是Java非常重要的动态特性。通过使用反射我们不仅可以获取到任何类的成员方法、成员变量、构造方法等信息，还可以动态创建java类实例、调用任意的类方法、修改任意的类成员变量值等。Java反射机制是Java语言的动态性的重要体现，也是Java的各种框架底层实现的灵魂 动态调用/静态调用 在java中。静态调用是…">
+<meta property="og:title" content="Java反射 · 月笔记">
+<meta property="og:description" content="java反射机制 Java反射是Java非常重要的动态特性。通过使用反射我们不仅可以获取到任何类的成员方法、成员变量、构造方法等信息，还可以动态创建java类实例、调用任意的类方法、修改任意的类成员变量值等。Java反射机制是Java语言的动态性的重要体现，也是Java的各种框架底层实现的灵魂 动态调用/静态调用 在java中。静态调用是…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/xbvazk6qbqhy31eh.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/xbvazk6qbqhy31eh.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=运行时安全">运行时安全</a>
+      <span>/</span><span class="crumb-current">运行时安全 / 反射</span>
+    </nav>
+    <h1>Java反射</h1>
+    <div class="article-meta">
+      <span>2026-10-10</span><span class="dot">·</span>
+      <span>2.2 万字</span><span class="dot">·</span>
+      <span>约 48 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/xbvazk6qbqhy31eh" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="java反射机制">java反射机制<a class="anchor" href="#java反射机制" aria-hidden="true">#</a></h1>
+<p>Java反射是Java非常重要的动态特性。通过使用反射我们不仅可以获取到任何类的成员方法、成员变量、构造方法等信息，还可以动态创建java类实例、调用任意的类方法、修改任意的类成员变量值等。Java反射机制是Java语言的动态性的重要体现，也是Java的各种框架底层实现的灵魂</p>
+<h2 id="动态调用静态调用">动态调用/静态调用<a class="anchor" href="#动态调用静态调用" aria-hidden="true">#</a></h2>
+<p>在java中。静态调用是我们编写代码的常规方式，动态调用通常是指通过反射机制在运行时进行的调用</p>
+<ul><li>静态调用追求的是安全和效率</li><li>动态调用追求的是扩展性和通用性</li></ul>
+<p><strong>1.语法区别</strong></p>
+<ul><li>静态调用--编译时确定</li></ul>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Runtime runtime = Runtime.getRuntime();
+runtime.exec(&quot;whoami&quot;); // 编译器明确知道你要调用 exec</code></pre></figure>
+<ul><li>动态调用--运行时确定</li></ul>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Object runtime = Class.forName(&quot;java.lang.Runtime&quot;)
+                      .getMethod(&quot;getRuntime&quot;).invoke(null);
+Method execMethod = runtime.getClass().getMethod(&quot;exec&quot;, String.class);
+execMethod.invoke(runtime, &quot;whoami&quot;); // 只有代码运行到这一行，才去找 exec 方法</code></pre></figure>
+<p><strong>2. 核心区别维度</strong></p>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>直接调用 (Direct Call)</th><th>动态调用 (Dynamic/Reflection Call)</th></tr></thead><tbody><tr><td><strong>确定时机</strong></td><td><strong>编译期</strong>：代码写死，编译器检查方法是否存在。</td><td><strong>运行期</strong>：程序跑起来后，根据字符串名动态寻找。</td></tr><tr><td><strong>类型安全</strong></td><td><strong>高</strong>：如果参数传错或方法名写错，编译报错。</td><td><strong>低</strong>：写错方法名或传错参数，编译没事，运行崩溃。</td></tr><tr><td><strong>性能消耗</strong></td><td><strong>极低</strong>：JVM直接跳转指令，甚至会进行“内联”优化。</td><td><strong>高</strong>：涉及查表、安全检查、参数封装/拆箱，速度慢数倍。</td></tr><tr><td><strong>权限约束</strong></td><td><strong>严格</strong>：受 public/private 限制。</td><td><strong>可突破</strong>：可通过 setAccessible(true) 调用私有方法。</td></tr><tr><td><strong>灵活性</strong></td><td><strong>差</strong>：想改调用的方法，必须修改源码并重新编译。</td><td><strong>极强</strong>：可以根据配置文件、用户输入动态改变行为。</td></tr></tbody></table></div>
+<h2 id="获取class对象">获取Class对象<a class="anchor" href="#获取class对象" aria-hidden="true">#</a></h2>
+<p>:::info<br>
+JVM为每个class类都创建了对应的Class实例，并在实例中保存了该类的所有信息。因此，只要获得了某个Class实例就可以通过该Class实例来获取对应类的信息</p>
+<p>:::</p>
+<p>Java反射机制操作的是java.lang.Class对象，在进行反射操作之前需要先获取到Class对象</p>
+<p><strong>获取类class对象的方法</strong></p>
+<ol><li><strong>类名.class  moon5.fun.sec.Test.class</strong></li><li><strong>Class.forName("moon5.fun.sec.Test")</strong></li><li><strong>ClassLoader.getSystemClassLoader().loadClass("moon5.fun.classloder.Test")</strong></li></ol>
+<hr class="rule">
+<p><strong>获取数组类型的class对象需要使用Java类型的描述符方式</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Class&lt;?&gt; doubleArray  = Class.forName(&quot;[D&quot;);//相当于double.class
+Class&lt;?&gt; cStringArray = Class.forName(&quot;[[Ljava.lang.String;&quot;);//相当于string[][].class</code></pre></figure>
+<p><strong>获取Runtime类Class对象示例</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Class&lt;?&gt; runtimeClass1 = java.lang.Runtime.class;
+Class&lt;?&gt; runtimeClass2 = Class.forName(&quot;java.lang.Runtime&quot;);
+Class&lt;?&gt; runtimeClass3 = ClassLoader.getSystemClassLoader().loadClass(&quot;java.lang.Runtime&quot;);</code></pre></figure>
+<p><strong>获取内部类Class对象</strong></p>
+<p>反射调用内部类的时候需要使用&lt;font style="background-color:#D8DAD9;"&gt; $ &lt;/font&gt;来代替&lt;font style="background-color:#D8DAD9;"&gt; . &lt;/font&gt; </p>
+<p>例如moon5.fun.sec.Test类中有个Hello的内部类，那么调用的时候需要将类名写成&lt;font style="background-color:#D8DAD9;"&gt;moon5.fun.sec.Test$Hello&lt;/font&gt;</p>
+<h2 id="runtime命令执行">Runtime命令执行<a class="anchor" href="#runtime命令执行" aria-hidden="true">#</a></h2>
+<p><strong>不通过反射来进行命令执行</strong></p>
+<p>:::info<br>
+InputStream inputStream = Runtime.getRuntime().exec("whoami").getInputStream();  <br>
+System.out.println(IOUtils.toString(inputStream,"GBK"));</p>
+<p>:::</p>
+<p><strong>反</strong><strong>射Runtime来进行命令执行</strong></p>
+<p>:::info<br>
+//获取Runtime的class对象  <br>
+Class runtimeClass = Class.forName("java.lang.Runtime");  </p>
+<p>//获取Runtime的构造方法  <br>
+Constructor declaredConstructor = runtimeClass.getDeclaredConstructor();  </p>
+<p>//设置访问权限  <br>
+declaredConstructor.setAccessible(true);  </p>
+<p>//通过构造方法获取Runtime实例，等价于new Runtime()  <br>
+Runtime runtimeInstance = (Runtime) declaredConstructor.newInstance();  </p>
+<p>//获取exec方法，参数1是方法名，参数2是方法需要的参数类型  <br>
+Method runtimeMethod = runtimeClass.getDeclaredMethod("exec", String.class);  </p>
+<p>//调用方法，参数1是类实例对象，参数2是调用方法所需要的参数  <br>
+Process execInvoke = (Process) runtimeMethod.invoke(runtimeInstance, "whoami");  <br>
+InputStream inputStream = execInvoke.getInputStream();  <br>
+System.out.println(IOUtils.toString(inputStream,"GBK"));</p>
+<p>:::</p>
+<h2 id="反射调用类方法">反射调用类方法<a class="anchor" href="#反射调用类方法" aria-hidden="true">#</a></h2>
+<p>Class对象提供了一个获取某个类所有的成员方法的方法，也可以通过指定方法名和方法参数类型来获取指定的成员方法</p>
+<p><strong>获取当前类所有的成员方法</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">  Method[] rtmethod = runtimeClass.getDeclaredMethods();
+
+  for (Method method : rtmethod) {
+      System.out.println(method);
+  }</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1770603941340-042e2240-2a62-42b1-a376-a9665cc08e6d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p><strong>获取指定成员方法</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Method rtmethod = runtimeClass.getDeclaredMethod(&quot;exec&quot;, String.class);
+System.out.println(rtmethod);</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1770604064558-cc917264-e591-4737-a1c7-feb3e663e163.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>:::info<br>
+getDeclaredMethod可以获取本类所有方法，包括private和protected</p>
+<p>getMethod可以获取本类和父类所有公开的方法****</p>
+<p>:::</p>
+<p><strong>调用类方法</strong></p>
+<p>在获取到类方法后，可以通过Method的invoke方法来调用类方法</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">rtmethod.invoke(obj,&quot;whoami&quot;);</code></pre></figure>
+<p>如果要调用的方法是静态方法，那么第一个参数类实例对象为null即可</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1770723630210-0ef706dd-1415-4eaa-b000-18a74687f469.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">//获取Intager.parseInt方法，参数类型为String
+Method me = Integer.class.getMethod(&quot;parseInt&quot;, String.class);
+//调用parseInt方法
+Integer n = (Integer) me.invoke(null, &quot;123456&quot;);
+System.out.println(n);</code></pre></figure>
+<h2 id="反射调用成员变量">反射调用成员变量<a class="anchor" href="#反射调用成员变量" aria-hidden="true">#</a></h2>
+<p><strong>获取当前类的所有成员变量</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Field[] fileds = runtimeClass.getDeclaredFields();</code></pre></figure>
+<p><strong>获取当前类指定的成员变量</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Filed filed = runtimeClass.getDeclaredField(&quot;变量名&quot;);</code></pre></figure>
+<p><strong>获取成员变量值</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Object o = field.get(类实例);</code></pre></figure>
+<p>非公开的成员变量需要先设置访问权限</p>
+<p><strong>设置成员变量值</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">field.set(类实例对象,修改后的值);</code></pre></figure>
+<p><strong>修改被final修饰的成员变量</strong></p>
+<p>通过反射修改被final修饰的成员变量我们需要先修改成员方法，来去掉final关键字</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Class&lt;?&gt; aClass = Class.forName(&quot;moon5.fun.sec.Test&quot;);
+Constructor&lt;?&gt; declaredConstructor = aClass.getDeclaredConstructor();
+Object obj = declaredConstructor.newInstance();
+
+//获取field对象，设置访问权限
+Field field = aClass.getDeclaredField(&quot;testField&quot;);
+field.setAccessible(true);
+System.out.println(&quot;原值：&quot; + field.get(obj));
+
+//去掉final修饰符
+Field modifiersField = Field.class.getDeclaredField(&quot;modifiers&quot;);
+modifiersField.setAccessible(true);
+modifiersField.setInt(field, field.getModifiers() &amp; ~Modifier.FINAL);
+
+//修改值
+field.set(obj,&quot;Hello World&quot;);
+System.out.println(&quot;修改后的值：&quot; + field.get(obj));</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1770606441320-4a5d42a4-4e83-4602-abf4-18575641188b.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="补充">补充<a class="anchor" href="#补充" aria-hidden="true">#</a></h3>
+<p><strong>forName</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">Class.forName(className)
+// 等于
+Class.forName(className, true, currentLoader)</code></pre></figure>
+<p>Class.forName在获取类实例的时候会执行 static{} 静态代码块里的内容，可以通过第二个参数来指定是否执行</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">public class ClassloderTest {
+
+    public static void main(String[] args) throws Exception{
+        Class.forName(&quot;moon5.fun.sec.classloder.Test1&quot;);
+        //参数1：类全限定名
+        //参数2：是否初始化
+        //参数3：类加载器
+        Class.forName(&quot;moon5.fun.sec.classloder.Test2&quot;,false,Thread.currentThread().getContextClassLoader());
+    }
+
+}
+
+class Test1 {
+    static {
+        System.out.println(&quot;test1&quot;);
+    }
+}
+
+class Test2 {
+    static {
+        System.out.println(&quot;test2&quot;);
+    }
+}</code></pre></figure>
+<p>在Java中，类加载过程分为三个阶段：加载--链接--初始化</p>
+<p>第一个forName会强制要求JVM完成初始化阶段。</p>
+<p>第二个forName只完成了加载和链接阶段。此时JVM已经生成了CLass对象，但没有执行任何静态初始化逻辑</p>
+<p><code>&lt;font style=&quot;color:rgb(31, 35, 40);background-color:rgba(129, 139, 152, 0.12);&quot;&gt;Class.forName(&quot;类名&quot;)&lt;/font&gt;</code>&lt;font style="color:rgb(31, 35, 40);"&gt;默认会初始化被加载类的静态属性和方法，因此可以注入恶意代码&lt;/font&gt;</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">public class Test {
+    static {
+        try {
+            Runtime.getRuntime().exec(&quot;calc&quot;);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}</code></pre></figure>
+<h2 id="section"><a class="anchor" href="#section" aria-hidden="true">#</a></h2>
+<h1 id="java动态代理">Java动态代理<a class="anchor" href="#java动态代理" aria-hidden="true">#</a></h1>
+<p><code>&lt;font style=&quot;background-color:rgb(247, 247, 247);&quot;&gt;Java&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt;反射提供了一种类动态代理机制，可以通过代理接口实现类来完成程序无侵入式扩展。&lt;/font&gt;</p>
+<p><strong>动态代理就是在程序运行期间，直接在内存中生成代理对象，而不需要手写 .java 代理类文件。</strong></p>
+<p><strong>&lt;font style="color:rgb(51, 51, 51);"&gt;Java动态代理主要使用场景：&lt;/font&gt;</strong></p>
+<ol><li>&lt;font style="color:rgb(51, 51, 51);"&gt;统计方法执行所耗时间。&lt;/font&gt;</li><li>&lt;font style="color:rgb(51, 51, 51);"&gt;在方法执行前后添加日志。&lt;/font&gt;</li><li>&lt;font style="color:rgb(51, 51, 51);"&gt;检测方法的参数或返回值。&lt;/font&gt;</li><li>&lt;font style="color:rgb(51, 51, 51);"&gt;方法访问权限控制。&lt;/font&gt;</li><li>&lt;font style="color:rgb(51, 51, 51);"&gt;方法&lt;/font&gt;<code>&lt;font style=&quot;background-color:rgb(247, 247, 247);&quot;&gt;Mock&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt;测试。&lt;/font&gt;</li></ol>
+<p>:::info<br>
+根据Java动态代理的主要使用场景不难看出，底层其实就是将字节码生成技术封装成了一个好用的API。</p>
+<p>:::</p>
+<h2 id="jdk原生动态代理">JDK原生动态代理<a class="anchor" href="#jdk原生动态代理" aria-hidden="true">#</a></h2>
+<font style="color:rgb(51, 51, 51);">创建动态代理类会使用到</font>`<font style="color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);">java.lang.reflect.Proxy</font>`<font style="color:rgb(51, 51, 51);">类和</font>`<font style="color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);">java.lang.reflect.InvocationHandler</font>`<font style="color:rgb(51, 51, 51);">接口。</font>`<font style="color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);">java.lang.reflect.Proxy</font>`<font style="color:rgb(51, 51, 51);">主要用于生成动态代理类</font>`<font style="color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);">Class</font>`<font style="color:rgb(51, 51, 51);">、创建代理类实例，该类实现了</font>`<font style="color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);">java.io.Serializable</font>`<font style="color:rgb(51, 51, 51);">接口。</font>
+<p><code>**&lt;font style=&quot;background-color:rgb(247, 247, 247);&quot;&gt;Proxy&lt;/font&gt;**</code><strong>类主要方法：</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package java.lang.reflect;
+
+import java.lang.reflect.InvocationHandler;
+
+/**
+ * Creator: yz
+ * Date: 2020/1/15
+ */
+public class Proxy implements java.io.Serializable {
+
+  // 省去成员变量和部分类方法...
+
+    /**
+     * 获取动态代理处理类对象
+     *
+     * @param proxy 返回调用处理程序的代理实例
+     * @return 代理实例的调用处理程序
+     * @throws IllegalArgumentException 如果参数不是一个代理实例
+     */
+    public static InvocationHandler getInvocationHandler(Object proxy)
+            throws IllegalArgumentException {
+        ...
+    }
+
+    /**
+     * 创建动态代理类实例
+     *
+     * @param loader     指定动态代理类的类加载器
+     * @param interfaces 指定动态代理类的类需要实现的接口数组
+     * @param h          动态代理处理类
+     * @return 返回动态代理生成的代理类实例
+     * @throws IllegalArgumentException 不正确的参数异常
+     */
+    public static Object newProxyInstance(ClassLoader loader, Class&lt;?&gt;[] interfaces, InvocationHandler h)
+            throws IllegalArgumentException {
+        ...
+    }
+
+    /**
+     * 创建动态代理类
+     *
+     * @param loader     定义代理类的类加载器
+     * @param interfaces 代理类要实现的接口列表
+     * @return 用指定的类加载器定义的代理类，它可以实现指定的接口
+     */
+    public static Class&lt;?&gt; getProxyClass(ClassLoader loader, Class&lt;?&gt;... interfaces) {
+        ...
+    }
+
+    /**
+     * 检测某个类是否是动态代理类
+     *
+     * @param cl 要测试的类
+     * @return 如该类为代理类，则为 true，否则为 false
+     */
+    public static boolean isProxyClass(Class&lt;?&gt; cl) {
+        return java.lang.reflect.Proxy.class.isAssignableFrom(cl) &amp;&amp; proxyClassCache.containsValue(cl);
+    }
+
+    /**
+     * 向指定的类加载器中定义一个类对象
+     *
+     * @param loader 类加载器
+     * @param name   类名
+     * @param b      类字节码
+     * @param off    截取开始位置
+     * @param len    截取长度
+     * @return JVM创建的类Class对象
+     */
+    private static native Class defineClass0(ClassLoader loader, String name, byte[] b, int off, int len);
+
+}</code></pre></figure>
+<hr class="rule">
+<p><code>&lt;font style=&quot;color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);&quot;&gt;java.lang.reflect.InvocationHandler&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt;接口用于调用&lt;/font&gt;<code>&lt;font style=&quot;color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);&quot;&gt;Proxy&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt;类生成的代理类方法，该类只有一个&lt;/font&gt;<code>&lt;font style=&quot;color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);&quot;&gt;invoke&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt;方法。&lt;/font&gt;</p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package java.lang.reflect;
+
+import java.lang.reflect.Method;
+
+/**
+ * 每个代理实例都具有一个关联的调用处理程序。对代理实例调用方法时，将对方法调用进行编码并
+ * 将其指派到它的调用处理程序的 invoke 方法。
+ */
+public interface InvocationHandler {
+
+    /**
+     * 在代理实例上处理方法调用并返回结果。在与方法关联的代理实例上调用方法时，将在调用处理程序上调用此方法。
+     *
+     * @param proxy  在其上调用方法的代理实例
+     * @param method 对应于在代理实例上调用的接口方法的 Method 实例。Method 对象的声明类将是在其中声明
+     *               方法的接口，该接口可以是代理类赖以继承方法的代理接口的超接口。
+     * @param args   包含传入代理实例上方法调用的参数值的对象数组，如果接口方法不使用参数，
+     *               则为 null。基本类型的参数被包装在适当基本包装器类（如 java.lang.Integer
+     *               或 java.lang.Boolean）的实例中。
+     * @return 从代理实例的方法调用返回的值。如果接口方法的声明返回类型是基本类型，
+     * 则此方法返回的值一定是相应基本包装对象类的实例；否则，它一定是可分配到声明返回类型的类型。
+     * 如果此方法返回的值为 null 并且接口方法的返回类型是基本类型，则代理实例上的方法调用将抛出
+     * NullPointerException。否则，如果此方法返回的值与上述接口方法的声明返回类型不兼容，
+     * 则代理实例上的方法调用将抛出 ClassCastException。
+     * @throws Throwable 从代理实例上的方法调用抛出的异常。该异常的类型必须可以分配到在接口方法的
+     *                   throws 子句中声明的任一异常类型或未经检查的异常类型 java.lang.RuntimeException 或
+     *                   java.lang.Error。如果此方法抛出经过检查的异常，该异常不可分配到在接口方法的 throws 子句中
+     *                   声明的任一异常类型，代理实例的方法调用将抛出包含此方法曾抛出的异常的
+     */
+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable;
+
+}</code></pre></figure>
+<h3 id="创建动态代理类">创建动态代理类<a class="anchor" href="#创建动态代理类" aria-hidden="true">#</a></h3>
+<p>通过调用<code>&lt;font style=&quot;color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);&quot;&gt;java.lang.reflect.Proxy&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt;类&lt;/font&gt;<code>&lt;font style=&quot;color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);&quot;&gt;defineClass0&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt;方法实现动态创建类对象。&lt;/font&gt;</p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy;
+
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+
+
+public class ProxyTest  {
+
+    public final static String CLASS_NAME = &quot;moon5.fun.sec.ByteCode.TestHelloWorld&quot;;
+
+    public static void main(String[] args) throws Exception {
+
+        //通过ASM获取类字节码
+        ClassReader cr = new ClassReader(CLASS_NAME);
+        ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_FRAMES);
+        cr.accept(cw,0);
+
+        final byte[] CLASS_BYTES = cw.toByteArray();
+
+        ClassLoader classLoader = ClassLoader.getSystemClassLoader();
+
+        Method defineClassMethod = Proxy.class.getDeclaredMethod(&quot;defineClass0&quot;, ClassLoader.class, String.class, byte[].class, int.class, int.class);
+
+        defineClassMethod.setAccessible(true);
+
+        Class TestClass = (Class) defineClassMethod.invoke(null,classLoader,CLASS_NAME,CLASS_BYTES,0, CLASS_BYTES.length);
+
+        System.out.println(TestClass);
+
+    }
+
+}</code></pre></figure>
+<h3 id="创建动态代理类实例">创建动态代理类实例<a class="anchor" href="#创建动态代理类实例" aria-hidden="true">#</a></h3>
+<h4 id="作用">作用<a class="anchor" href="#作用" aria-hidden="true">#</a></h4>
+<ul><li><strong>入口点 (Source)</strong>：Java 的反序列化机制（readObject）会自动恢复对象。如果你把一个恶意的代理实例序列化后发给服务器。</li><li><strong>触发点</strong>：服务器反序列化得到这个代理实例（比如把它当做一个 Map）。</li><li><strong>执行 (Sink)</strong>：当服务器代码无意中调用了这个 Map 的 get 或 put 方法时……</li><li><strong>拦截</strong>：因为它是代理实例，调用会被转发给攻击者精心准备的 InvocationHandler（比如 AnnotationInvocationHandler）。</li><li><strong>RCE</strong>：Handler 里藏着的恶意代码就会执行。</li></ul>
+<h4 id="实现">实现<a class="anchor" href="#实现" aria-hidden="true">#</a></h4>
+<font style="color:rgb(51, 51, 51);">我们可以使用</font>`<font style="color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);">Proxy.newProxyInstance</font>`<font style="color:rgb(51, 51, 51);">来创建动态代理类实例，或者使用</font>`<font style="color:rgb(51, 51, 51);background-color:rgb(247, 247, 247);">Proxy.getProxyClass()</font>`<font style="color:rgb(51, 51, 51);">获取代理类对象再反射的方式来创建</font>
+<font style="color:rgb(51, 51, 51);">动态代理只能代理接口，不能代理类，因为Java不支持多重继承，而JDK在生成动态代理类时已经自动继承了Proxy类</font>
+<p><code>**&lt;font style=&quot;background-color:rgb(247, 247, 247);&quot;&gt;Proxy.newProxyInstance&lt;/font&gt;**</code><strong>&lt;font style="color:rgb(51, 51, 51);"&gt;示例代码：&lt;/font&gt;</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy;
+
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+
+public class CreateProxy {
+
+    interface TestInterface {
+        void Hello();
+    }
+
+    public static void main(String[] args) {
+
+        ClassLoader classLoader = TestInterface.class.getClassLoader();
+
+        TestInterface proxyInstance = (TestInterface) Proxy.newProxyInstance(
+                classLoader,                        //动态代理类的类加载器
+                new Class[]{TestInterface.class},   //定义动态代理类实现的接口
+                new InvocationHandler() {           //动态代理处理类
+                    @Override
+                    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+                        System.out.println(&quot;access&quot;);
+                        return null;
+                    }
+                }
+        );
+
+        proxyInstance.Hello();
+
+    }
+
+}</code></pre></figure>
+<p><code>**&lt;font style=&quot;background-color:rgb(247, 247, 247);&quot;&gt;Proxy.getProxyClass&lt;/font&gt;**</code><strong>&lt;font style="color:rgb(51, 51, 51);"&gt;反射示例代码：&lt;/font&gt;</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy;
+
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+
+public class TestGetProxyClass {
+
+    public static void main(String[] args) throws Exception {
+
+        //创建目标对象
+        TestInterface testInterface = new TestInterfaceImpl();
+
+        //创建动态代理处理类
+        JDKInvocationHandler handler = new JDKInvocationHandler();
+
+        // 通过指定类加载器、类实现的接口数组生成一个动态代理类
+        //在内存中动态生成字节码（.class），并加载成一个 Class 对象。
+        Class&lt;?&gt; proxyClass = Proxy.getProxyClass(
+                testInterface.getClass().getClassLoader(),
+                testInterface.getClass().getInterfaces()
+        );
+
+        //使用反射获取Proxy类构造器并创建动态代理类实例
+        TestInterface proxyInstance = (TestInterface) proxyClass
+                .getConstructor(new Class[]{InvocationHandler.class})
+                .newInstance(handler);
+
+        proxyInstance.hello();
+
+    }
+
+}
+
+interface TestInterface {
+    void hello();
+}
+
+class TestInterfaceImpl implements TestInterface {
+
+    @Override
+    public void hello() {
+        System.out.println(&quot;hello world&quot;);
+    }
+}
+
+class JDKInvocationHandler implements InvocationHandler {
+
+    @Override
+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+        System.out.println(&quot;success&quot;);
+        return null;
+    }
+}</code></pre></figure>
+<h4 id="示例动态代理添加方法调用日志">示例：动态代理添加方法调用日志<a class="anchor" href="#示例动态代理添加方法调用日志" aria-hidden="true">#</a></h4>
+<p>我们有一个TestInterface接口，TestInterfaceImpl类实现TestInterface接口，我们需要通过JDK动态代理的方式来在方法调用的前后添加日志输出</p>
+<p><strong>&lt;font style="color:#080808;background-color:#ffffff;"&gt;TestInterface接口&lt;/font&gt;</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy.methodLog;
+
+import java.io.File;
+import java.io.Serializable;
+
+public interface TestInterface extends Serializable {
+
+    String[] list(File file);
+
+}</code></pre></figure>
+<p><strong>&lt;font style="color:#080808;background-color:#ffffff;"&gt;TestInterfaceImpl实现类&lt;/font&gt;</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy.methodLog;
+
+import java.io.File;
+
+public class TestInterfaceImpl implements TestInterface{
+    @Override
+    public String[] list(File file) {
+        System.out.println(&quot;正在执行[&quot; + this.getClass().getName() + &quot;]类的list方法，参数:[&quot; + file + &quot;]&quot;);
+        return file.list();
+    }
+}</code></pre></figure>
+<p><strong>&lt;font style="color:#080808;background-color:#ffffff;"&gt;JDKInvocationHandler动态代理处理类&lt;/font&gt;</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy.methodLog;
+
+import java.io.Serializable;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+
+public class JDKInvocationHandler implements InvocationHandler, Serializable {
+
+    private final Object target;
+
+    public JDKInvocationHandler(Object target) {
+        this.target = target;
+    }
+
+    @Override
+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+
+        //忽略掉tostring方法
+        if (&quot;toString&quot;.equals(method.getName())) {
+            return method.invoke(target, args);
+        }
+
+        System.out.println(&quot;开始调用：&quot; + method.getName() + &quot;方法&quot;);
+        Object obj = method.invoke(target, args);
+        System.out.println(&quot;结束调用&quot;);
+
+        return obj;
+    }
+}</code></pre></figure>
+<p><strong>&lt;font style="color:#080808;background-color:#ffffff;"&gt;ProxyMethodLog测试类&lt;/font&gt;</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy.methodLog;
+
+import java.io.File;
+import java.lang.reflect.Proxy;
+import java.util.Arrays;
+
+public class ProxyMethodLog {
+
+    public static void main(String[] args) {
+
+        TestInterface testInterface = new TestInterfaceImpl();
+
+        JDKInvocationHandler handler = new JDKInvocationHandler(testInterface);
+
+        TestInterface proxyInstance = (TestInterface) Proxy.newProxyInstance(
+                testInterface.getClass().getClassLoader(),
+                testInterface.getClass().getInterfaces(),
+                handler
+        );
+
+        String[] files = proxyInstance.list(new File(&quot;.&quot;));
+        System.out.println(&quot;方法执行结果：&quot; + Arrays.toString(files));
+
+    }
+
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1772178311811-72be09f2-23f1-4b5c-8568-188e53124bd5.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="代理类代码分析">代理类代码分析<a class="anchor" href="#代理类代码分析" aria-hidden="true">#</a></h3>
+<p>编写工具类，用于将代理类保存下来进行分析</p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy;
+
+import sun.misc.ProxyGenerator;
+
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
+public class ProxyUtils {
+
+    /**
+     *
+     * @param clazz 代理对象
+     * @param proxyName 动态代理类名
+     */
+    public static void GenerateClassFile(Class clazz, String proxyName) {
+
+        //动态生成一个实现指定接口的类字节码
+        byte[] classBytes = ProxyGenerator.generateProxyClass(proxyName, clazz.getInterfaces());
+
+        //获取代理对象的class文件的url路径(不可以是动态代理类，动态代理类不存在物理实际路径)
+        String proxyFilePath = clazz.getResource(&quot;.&quot;).getPath();
+
+        FileOutputStream fos = null;
+
+        try {
+            fos = new FileOutputStream(proxyFilePath + proxyName + &quot;.class&quot;);
+            fos.write(classBytes);
+            fos.flush();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }  finally {
+            try {
+                fos.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
+    }
+
+}</code></pre></figure>
+<p>在测试类最后添加</p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">ProxyUtils.GenerateClassFile(userDao.getClass(),&quot;UserDaoProxy&quot;);</code></pre></figure>
+<p>或者在测试类main方法开始时添加一行代码，设置变量来保存动态代理类，默认以$proxy0格式命名</p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">System.getProperties().setProperty(&quot;sun.misc.ProxyGenerator.saveGeneratedFiles&quot;, &quot;true&quot;);</code></pre></figure>
+<p><strong>JDK生成的动态代理类代码</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">//
+// Source code recreated from a .class file by IntelliJ IDEA
+// (powered by FernFlower decompiler)
+//
+
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.lang.reflect.UndeclaredThrowableException;
+import moon5.fun.sec.proxy.JDKProxy.Test2.UserDao;
+
+public final class UserDaoProxy extends Proxy implements UserDao {
+    private static Method m1;
+    private static Method m2;
+    private static Method m4;
+    private static Method m0;
+    private static Method m3;
+
+    public UserDaoProxy(InvocationHandler var1) throws  {
+        super(var1);
+    }
+
+    public final boolean equals(Object var1) throws  {
+        try {
+            return (Boolean)super.h.invoke(this, m1, new Object[]{var1});
+        } catch (RuntimeException | Error var3) {
+            throw var3;
+        } catch (Throwable var4) {
+            throw new UndeclaredThrowableException(var4);
+        }
+    }
+
+    public final String toString() throws  {
+        try {
+            return (String)super.h.invoke(this, m2, (Object[])null);
+        } catch (RuntimeException | Error var2) {
+            throw var2;
+        } catch (Throwable var3) {
+            throw new UndeclaredThrowableException(var3);
+        }
+    }
+
+    public final void select() throws  {
+        try {
+            super.h.invoke(this, m4, (Object[])null);
+        } catch (RuntimeException | Error var2) {
+            throw var2;
+        } catch (Throwable var3) {
+            throw new UndeclaredThrowableException(var3);
+        }
+    }
+
+    public final int hashCode() throws  {
+        try {
+            return (Integer)super.h.invoke(this, m0, (Object[])null);
+        } catch (RuntimeException | Error var2) {
+            throw var2;
+        } catch (Throwable var3) {
+            throw new UndeclaredThrowableException(var3);
+        }
+    }
+
+    public final void update() throws  {
+        try {
+            super.h.invoke(this, m3, (Object[])null);
+        } catch (RuntimeException | Error var2) {
+            throw var2;
+        } catch (Throwable var3) {
+            throw new UndeclaredThrowableException(var3);
+        }
+    }
+
+    static {
+        try {
+            m1 = Class.forName(&quot;java.lang.Object&quot;).getMethod(&quot;equals&quot;, Class.forName(&quot;java.lang.Object&quot;));
+            m2 = Class.forName(&quot;java.lang.Object&quot;).getMethod(&quot;toString&quot;);
+            m4 = Class.forName(&quot;moon5.fun.sec.proxy.JDKProxy.Test2.UserDao&quot;).getMethod(&quot;select&quot;);
+            m0 = Class.forName(&quot;java.lang.Object&quot;).getMethod(&quot;hashCode&quot;);
+            m3 = Class.forName(&quot;moon5.fun.sec.proxy.JDKProxy.Test2.UserDao&quot;).getMethod(&quot;update&quot;);
+        } catch (NoSuchMethodException var2) {
+            throw new NoSuchMethodError(var2.getMessage());
+        } catch (ClassNotFoundException var3) {
+            throw new NoClassDefFoundError(var3.getMessage());
+        }
+    }
+}</code></pre></figure>
+<font style="color:rgb(51, 51, 51);">从 UserServiceProxy 的代码中我们可以发现：</font>
+<ul><li>&lt;font style="color:rgb(51, 51, 51);"&gt;UserServiceProxy 继承了 Proxy 类，并且实现了被代理的所有接口，以及equals、hashCode、toString等方法&lt;/font&gt;</li><li>&lt;font style="color:rgb(51, 51, 51);"&gt;由于 UserServiceProxy 继承了 Proxy 类，所以每个代理类都会关联一个 InvocationHandler 方法调用处理器&lt;/font&gt;</li><li>&lt;font style="color:rgb(51, 51, 51);"&gt;类和所有方法都被&lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(192, 52, 29);background-color:rgba(0, 0, 0, 0.04);&quot;&gt;public final&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt;修饰，所以代理类只可被使用，不可以再被继承&lt;/font&gt;</li><li>&lt;font style="color:rgb(51, 51, 51);"&gt;每个方法都有一个 Method 对象来描述，Method 对象在static静态代码块中创建，以&lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(192, 52, 29);background-color:rgba(0, 0, 0, 0.04);&quot;&gt;m + 数字&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt;的格式命名&lt;/font&gt;</li><li>&lt;font style="color:rgb(51, 51, 51);"&gt;调用方法的时候通过&lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(192, 52, 29);background-color:rgba(0, 0, 0, 0.04);&quot;&gt;super.h.invoke(this, m1, (Object[])null);&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt;调用，其中的&lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(192, 52, 29);background-color:rgba(0, 0, 0, 0.04);&quot;&gt;super.h.invoke&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt;实际上是在创建代理的时候传递给&lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(192, 52, 29);background-color:rgba(0, 0, 0, 0.04);&quot;&gt;Proxy.newProxyInstance&lt;/font&gt;</code>&lt;font style="color:rgb(51, 51, 51);"&gt; &lt;/font&gt;&lt;font style="color:rgb(51, 51, 51);"&gt;的 LogHandler 对象，它继承 InvocationHandler 类，负责实际的调用处理逻辑&lt;/font&gt;</li></ul>
+<font style="color:rgb(51, 51, 51);">而 LogHandler 的 invoke 方法接收到 method、args 等参数后，进行一些处理，然后通过反射让被代理的对象 target 执行方法</font>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">public class LogHandler implements InvocationHandler {
+    Object obj;
+
+    public LogHandler(Object obj) {
+        this.obj = obj;
+    }
+
+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+        this.start();
+        Object res = method.invoke(this.obj, args);
+        this.end();
+        return res;
+    }
+
+    private void start() {
+        System.out.println(&quot;start: &quot; + new Date());
+    }
+
+    private void end() {
+        System.out.println(&quot;end: &quot; + new Date());
+    }
+}</code></pre></figure>
+<h2 id="cglib动态代理">CGLIB动态代理<a class="anchor" href="#cglib动态代理" aria-hidden="true">#</a></h2>
+<p>“CGLIB（Code Generation Library），是一个强大的，高性能，高质量的Code生成类库，它可以在运行期扩展Java类与实现Java接口。”</p>
+<p>cglib 创建某个类A的动态代理类的模式是：</p>
+<blockquote><ol><li>查找A上的所有非final 的public类型的方法定义；</li><li>将这些方法的定义转换成字节码；</li><li>将组成的字节码转换成相应的代理的class对象；</li><li>实现 MethodInterceptor接口，用来处理 对代理类上所有方法的请求（这个接口和JDK动态代理InvocationHandler的功能和角色是一样的）</li></ol></blockquote>
+<h3 id="依赖">依赖<a class="anchor" href="#依赖" aria-hidden="true">#</a></h3>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">&lt;dependency&gt;
+    &lt;groupId&gt;cglib&lt;/groupId&gt;
+    &lt;artifactId&gt;cglib&lt;/artifactId&gt;
+    &lt;version&gt;3.3.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre></figure>
+<h3 id="示例">示例<a class="anchor" href="#示例" aria-hidden="true">#</a></h3>
+<p><strong>被代理类</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy.CGLIBProxy.Test1;
+
+public class CglibServer {
+
+    public void code() {
+        System.out.println(&quot;Running.......&quot;);
+    }
+
+}</code></pre></figure>
+<p><strong>方法拦截器</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy.CGLIBProxy.Test1;
+
+import net.sf.cglib.proxy.MethodInterceptor;
+import net.sf.cglib.proxy.MethodProxy;
+
+import java.lang.reflect.Method;
+
+
+/**
+ * 方法拦截器
+ */
+public class Hacker implements MethodInterceptor {
+
+    @Override
+    public Object intercept(Object o, Method method, Object[] objects, MethodProxy methodProxy) throws Throwable {
+        System.out.println(&quot;发现一个漏洞&quot;);
+        //通过继承来实现，调用父类（被代理类）的方法
+        methodProxy.invokeSuper(o,objects);
+        return null;
+    }
+}</code></pre></figure>
+<p><strong>测试类</strong></p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">package moon5.fun.sec.proxy.CGLIBProxy.Test1;
+
+import net.sf.cglib.proxy.Enhancer;
+
+public class CglibClient {
+
+    public static void main(String[] args) {
+
+        CglibServer cglibServer = new CglibServer();
+
+        //创建方法拦截器
+        Hacker hacker = new Hacker();
+        //cglib加强器，用来创建动态代理
+        Enhancer enhancer = new Enhancer();
+        //设置要创建动态代理的类
+        enhancer.setSuperclass(cglibServer.getClass());
+        //设置回调，将对代理类的所有的方法调用都转移到hacker方法拦截器中
+        enhancer.setCallback(hacker);
+        CglibServer proxy = (CglibServer) enhancer.create();
+        proxy.code();
+
+    }
+
+}</code></pre></figure>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="zz7e0a9mo51m21px.html"><span>← 更新一篇</span><b>渗透小计</b></a><a class="pager-item next" href="gbsy9f3xe9lunxwi.html"><span>更早一篇 →</span><b>JDBC反序列化如何在实战中进行决策以及利用</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#动态调用静态调用">动态调用/静态调用</a></li><li class="toc-l2"><a href="#获取class对象">获取Class对象</a></li><li class="toc-l2"><a href="#runtime命令执行">Runtime命令执行</a></li><li class="toc-l2"><a href="#反射调用类方法">反射调用类方法</a></li><li class="toc-l2"><a href="#反射调用成员变量">反射调用成员变量</a></li><li class="toc-l3"><a href="#补充">补充</a></li><li class="toc-l2"><a href="#section"></a></li><li class="toc-l2"><a href="#jdk原生动态代理">JDK原生动态代理</a></li><li class="toc-l3"><a href="#创建动态代理类">创建动态代理类</a></li><li class="toc-l3"><a href="#创建动态代理类实例">创建动态代理类实例</a></li><li class="toc-l3"><a href="#代理类代码分析">代理类代码分析</a></li><li class="toc-l2"><a href="#cglib动态代理">CGLIB动态代理</a></li><li class="toc-l3"><a href="#依赖">依赖</a></li><li class="toc-l3"><a href="#示例">示例</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

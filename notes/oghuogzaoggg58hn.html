@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洞态IAST源码分析 · 月笔记</title>
+<meta name="description" content="IAST简介 在分析之前，我们需要了解下什么是IAST，IAST是干什么的 根据官方文档的描述，IAST 相当于 DAST 和 SAST 的组合，是一种相互关联的运行时安全检测技术。 它通过使用部署在 Web 应用程序上的 Agent 来监控运行时发送的流量并分析流量流以实时识别安全漏洞。 IAST 能提供更高的测试准确性,并详细的标注漏…">
+<meta property="og:title" content="洞态IAST源码分析 · 月笔记">
+<meta property="og:description" content="IAST简介 在分析之前，我们需要了解下什么是IAST，IAST是干什么的 根据官方文档的描述，IAST 相当于 DAST 和 SAST 的组合，是一种相互关联的运行时安全检测技术。 它通过使用部署在 Web 应用程序上的 Agent 来监控运行时发送的流量并分析流量流以实时识别安全漏洞。 IAST 能提供更高的测试准确性,并详细的标注漏…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/oghuogzaoggg58hn.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/oghuogzaoggg58hn.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=运行时安全">运行时安全</a>
+      <span>/</span><span class="crumb-current">运行时安全 / IAST</span>
+    </nav>
+    <h1>洞态IAST源码分析</h1>
+    <div class="article-meta">
+      <span>2026-06-08</span><span class="dot">·</span>
+      <span>3730 字</span><span class="dot">·</span>
+      <span>约 8 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/oghuogzaoggg58hn" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="iast简介">IAST简介<a class="anchor" href="#iast简介" aria-hidden="true">#</a></h1>
+<p>在分析之前，我们需要了解下什么是IAST，IAST是干什么的</p>
+<p>根据官方文档的描述，IAST 相当于 DAST 和 SAST 的组合，是一种相互关联的运行时安全检测技术。 它通过使用部署在 Web 应用程序上的 Agent 来监控运行时发送的流量并分析流量流以实时识别安全漏洞。</p>
+<p><strong>IAST 能提供更高的测试准确性,并详细的标注漏洞在应用程序代码中的确切位置，来帮助开发人员达到实时修复。</strong></p>
+<p>IAST检测工具分为被动式IAST和主动式IAST，洞态IAST就属于被动式IAST</p>
+<h2 id="被动式iast">被动式IAST<a class="anchor" href="#被动式iast" aria-hidden="true">#</a></h2>
+<p>原理：需要在安全测试环境中使用 Agent 对应用程序进行监控。它将利用功能测试如：<code>输入</code>、<code>请求</code>、<code>数据库访问</code>等来收集的数据后进行漏洞分析，因此<strong>不需要主动运行专门的攻击测试</strong>。</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780819109887-c788e863-0300-4cd1-9477-11365cd785ad.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780819289979-53be1805-828d-46fc-848c-6afc515c4228.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<ul><li>【不信任数据采集】：首先将采集到的数据放到一个数据池子中，定义为污点池。</li><li>【不信任数据预处理】：接着从污点池里依定义的规则 hook 到函数的入参和出参。</li><li>【不信任数据传播图】：将污点池中的数据以树形结构串连起来形成传播图。</li><li>【不信任调用链查找】：最后以能够触达危险函数的链路即判定漏洞存在。</li></ul>
+<h2 id="主动式iast">主动式IAST<a class="anchor" href="#主动式iast" aria-hidden="true">#</a></h2>
+<p>原理：将 DAST 解决方案（Web 扫描器）和在应用程序服务器内部的 Agent 相结合, Agent 将根据 Web 扫描器提供的功能验证现有漏洞。</p>
+<p>相当于输入URL就开始扫描，把攻击测试的payload也嵌入在IAST里了的意思</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780819195403-a70a2147-28fb-447e-94fc-7db53cd6159d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h1 id="环境部署">环境部署<a class="anchor" href="#环境部署" aria-hidden="true">#</a></h1>
+<h2 id="server安装">server安装<a class="anchor" href="#server安装" aria-hidden="true">#</a></h2>
+<p>环境使用jdk11，可以通过ubuntu自带的版本管理工具来管理自己服务器中的java版本</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">update-alternatives --config java</code></pre></figure>
+<p>测试环境利用Docker部署，生产环境中需要通过k8s部署</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">git clone https://github.com/HXSecurity/DongTai.git
+git pull#更新代码
+cd DongTai/deploy/docker-compose/</code></pre></figure>
+<p>安装时需要强制指定版本，否则拉取的镜像版本不对应</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">./dtctl install -v 1.15.0</code></pre></figure>
+<p>需要改一下安装脚本中的docker-compose版本校验逻辑</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780821779488-94994062-2eba-493c-940d-170d00af569f.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>修改成</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">check_docker_compose() {
+  Info &quot;Checking docker-compose service status...&quot;
+
+  # 检查 docker-compose 是否安装
+  if ! command -v docker-compose &gt;/dev/null 2&gt;&amp;1; then
+    Error &quot;docker-compose not installed.&quot;
+    exit 1
+  fi
+
+  # 获取版本号字符串
+  RAW_VER=$(docker-compose --version | grep -Eo &#x27;v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?&#x27;)
+
+  if [ -z &quot;$RAW_VER&quot; ]; then
+    Error &quot;Could not detect docker-compose version.&quot;
+    exit 1
+  fi
+
+  # 清洗版本号：去掉前缀 v 和后缀 -xxx
+  CLEAN_VER=$(echo &quot;$RAW_VER&quot; | sed -E &#x27;s/^v//&#x27; | cut -d&#x27;-&#x27; -f1)
+
+  # 目标最低版本
+  REQUIRED_VER=&quot;2.1.0&quot;
+
+  # 版本比较（CLEAN_VER &gt;= REQUIRED_VER）
+  if [ &quot;$(printf &#x27;%s\n&#x27; &quot;$REQUIRED_VER&quot; &quot;$CLEAN_VER&quot; | sort -V | head -n1)&quot; = &quot;$REQUIRED_VER&quot; ]; then
+    Info &quot;docker-compose version is $CLEAN_VER (OK)&quot;
+  else
+    Error &quot;docker-compose version $CLEAN_VER is too low. Please install version &gt;= $REQUIRED_VER: https://github.com/docker/compose&quot;
+    exit 1
+  fi
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780823855928-22a2193c-ad99-436c-b97e-968767a02fe6.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>部署成功后通过指定的port进行访问就可以了</p>
+<ul><li>默认账号及密码: <code>admin</code> / <code>admin</code>; </li></ul>
+<p>添加Agent</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780824573762-e09e170d-65dd-4d72-988c-9ba07e4d5c7c.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h2 id="openrasp测试">openrasp测试<a class="anchor" href="#openrasp测试" aria-hidden="true">#</a></h2>
+<p>为了验证OpenRASP的漏洞检测效果，或者IAST工具的漏洞检测能力，openRASP提供了多个测试用例，覆盖常见高危漏洞。</p>
+<p><a href="https://rasp.baidu.com/doc/install/testcase.html" target="_blank" rel="noopener noreferrer">https://rasp.baidu.com/doc/install/testcase.html</a></p>
+<p>我们用这个测试用例去测试洞态IAST的效果</p>
+<p>先安装Tomcat，洞态IAST只支持Tomcat 8/9，所以别装错了</p>
+<p>去下面的链接下载openrasp测试用例，这里就下载vulns.war这个主要web漏洞的war包</p>
+<p><a href="https://github.com/baidu-security/openrasp-testcases/releases" target="_blank" rel="noopener noreferrer">https://github.com/baidu-security/openrasp-testcases/releases</a></p>
+<p>把vulns.war放到tomcat的web目录，也就是webapps目录</p>
+<p>然后配置agent.jar：<a href="https://doc.dongtai.io/docs/getting-started/agent/install-java-agent" target="_blank" rel="noopener noreferrer">https://doc.dongtai.io/docs/getting-started/agent/install-java-agent</a></p>
+<p>停止 Tomcat，进入 Tomcat 根目录，新建文件夹 iast-tool，将下载的 agent.jar 放到 iast-tool 目录下。</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780825133680-fb677569-1748-4caa-8c05-502c040e0f5b.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>在 tomcat/bin/catalina.sh，if [ "$1" = "debug" ]; 前面一行添加以下内容：</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">if [ &quot;$1&quot; = &quot;start&quot; -o &quot;$1&quot; = &quot;run&quot; ]; then
+JAVA_OPTS=&quot;-javaagent:/${CATALINA_HOME}/iast-tool/dongtai-agent.jar ${JAVA_OPTS}&quot;
+fi</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780825508181-9664f6db-cfff-4bb0-b6d8-5930257ef14a.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>启动Tomcat服务器</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">./bin/catalina.sh start</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780825311103-e37096c5-0f40-4b24-b4c4-eccc3b411209.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>访问测试目录，Tomcat配置成功</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780829212729-8de72ca9-e3c0-443b-b82f-48d66351c1eb.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>Agent加载成功后，我们的环境就正式配置好了</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780884477086-efda1256-97ff-4e9e-8fc0-027fc6fcdd0d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h1 id="源码分析">源码分析<a class="anchor" href="#源码分析" aria-hidden="true">#</a></h1>
+<p>先把源码下载下来：<a href="https://github.com/HXSecurity/DongTai-agent-java" target="_blank" rel="noopener noreferrer">https://github.com/HXSecurity/DongTai-agent-java</a></p>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="taa6qstwg5a4fo1w.html"><span>← 更新一篇</span><b>JEP技术解析与绕过</b></a><a class="pager-item next" href="nyuvvqy6i6zvbunv.html"><span>更早一篇 →</span><b>JNI加载动态库执行恶意代码</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#被动式iast">被动式IAST</a></li><li class="toc-l2"><a href="#主动式iast">主动式IAST</a></li><li class="toc-l2"><a href="#server安装">server安装</a></li><li class="toc-l2"><a href="#openrasp测试">openrasp测试</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

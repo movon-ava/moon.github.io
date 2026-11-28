@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unsafe 反射Bypass · 月笔记</title>
+<meta name="description" content="前言 从JDK8迁移到更高版本的JDK时，在安全性方面做了很大的提升，从JDK9开始引入的模块化系统，到JDK16进一步加强。JDK的强封装是一个重要的特性，它旨在提高JDK的安全性和可维护性，同时减少对非标准、内部JDK实现细节的依赖。 JDK17及以后的版本默认对Java本身代码使用强封装 （Strong Encapsulation）…">
+<meta property="og:title" content="Unsafe 反射Bypass · 月笔记">
+<meta property="og:description" content="前言 从JDK8迁移到更高版本的JDK时，在安全性方面做了很大的提升，从JDK9开始引入的模块化系统，到JDK16进一步加强。JDK的强封装是一个重要的特性，它旨在提高JDK的安全性和可维护性，同时减少对非标准、内部JDK实现细节的依赖。 JDK17及以后的版本默认对Java本身代码使用强封装 （Strong Encapsulation）…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/kmzt5pgx9b0a7or8.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/kmzt5pgx9b0a7or8.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=运行时安全">运行时安全</a>
+      <span>/</span><span class="crumb-current">运行时安全 / 反射 / 反射绕过 / Unsafe</span>
+    </nav>
+    <h1>Unsafe 反射Bypass</h1>
+    <div class="article-meta">
+      <span>2026-06-09</span><span class="dot">·</span>
+      <span>7428 字</span><span class="dot">·</span>
+      <span>约 17 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/kmzt5pgx9b0a7or8" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="前言">前言<a class="anchor" href="#前言" aria-hidden="true">#</a></h1>
+<font style="color:rgb(0, 0, 0);">从JDK8迁移到更高版本的JDK时，在安全性方面做了很大的提升，从JDK9开始引入的模块化系统，到JDK16进一步加强。JDK的强封装是一个重要的特性，它旨在提高JDK的安全性和可维护性，同时减少对非标准、内部JDK实现细节的依赖。</font>**<font style="color:rgb(0, 0, 0);">JDK17及以后的版本默认对Java本身代码使用强封装</font>**<font style="color:rgb(0, 0, 0);">（Strong Encapsulation），这意味着使用反射访问JDK内部API的代码将不再被允许，</font>**<font style="color:rgb(0, 0, 0);">任何对java.*代码中的非公共字段和方法进行反射将抛出InaccessibleObjectException异常</font>**<font style="color:rgb(0, 0, 0);">。</font>
+<font style="color:rgb(0, 0, 0);"></font>
+<p><strong>&lt;font style="color:rgb(0, 0, 0);"&gt;测试&lt;/font&gt;</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun;
+
+import java.lang.reflect.Field;
+
+public class Test {
+    public static void main(String[] args) throws Exception{
+        Runtime runtime = Runtime.getRuntime();
+        Class&lt;? extends Runtime&gt; clazz = runtime.getClass();
+        Field field = clazz.getDeclaredField(&quot;currentRuntime&quot;);
+        field.setAccessible(true);
+        System.out.println(field.get(null));
+    }
+}</code></pre></figure>
+<p>JDK8运行，正常反射调用，且没有警告信息</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780057320253-42c2d33d-07e0-434b-8e07-8fbaf823385e.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>在JDK9到JDK16版本下，可以正常反射调用，但是会出现警告信息</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780057374706-422d10b2-6e4c-497e-ad0c-97c782b81fcc.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">&lt;font style="color:rgb(0, 0, 0);"&gt;在JDK17及以上版本下，反射调用失败，抛出异常java.lang.reflect.InaccessibleObjectException。&lt;/font&gt;</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780057481217-9e319721-39c0-43d2-a855-61bbe54ed58f.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h1 id="unsafe简介">Unsafe简介<a class="anchor" href="#unsafe简介" aria-hidden="true">#</a></h1>
+<font style="color:rgb(0, 0, 0);">Unsafe是位于sun.misc包下的一个类，主要提供一些用于执行低级别、不安全操作的方法，如直接访问系统内存资源、自主管理内存资源等，这些方法在提升Java运行效率、增强Java语言底层资源操作能力方面起到了很大的作用。但由于Unsafe类使Java语言拥有了类似C语言指针一样操作内存空间的能力，这无疑也增加了程序发生相关指针问题的风险。在程序中过度、不正确使用Unsafe类会使得程序出错的概率变大，使得Java这种安全的语言变得不再“安全”，因此对Unsafe的使用一定要慎重。</font>
+<p>使用Unsafe类时，可以通过两个方法获取其类实例</p>
+<ul><li>通过getUnsafe方法获得</li></ul>
+<p>需要&lt;font style="color:rgb(0, 0, 0);"&gt;过Java命令行命令-Xbootclasspath/a把调用Unsafe相关方法的类A所在jar包路径追加到默认的bootstrap路径中，使得A被引导类加载器加载，从而通过Unsafe.getUnsafe方法安全的获取Unsafe实例。&lt;/font&gt;</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780057872962-e5e58dc5-20e9-4bc3-9bcc-1b69393cec28.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<ul><li>通过反射获取单例对象theUnsafe</li></ul>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun;
+
+import java.lang.reflect.Field;
+
+public class UnsafeTest {
+    public static void main(String[] args) throws Exception{
+        Class&lt;?&gt; name = Class.forName(&quot;sun.misc.Unsafe&quot;);
+        Field field = name.getDeclaredField(&quot;theUnsafe&quot;);
+        field.setAccessible(true);
+        System.out.println(field.get(null));
+    }
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780058133299-84c8f0e6-c7cf-4ee6-8232-86cbecc9a63d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780058157694-aa3dd737-14b8-407f-ba87-6775b0e570ba.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">&lt;font style="color:rgb(0, 0, 0);"&gt;如下图所示，Unsafe提供的API大致可分为内存操作、CAS、Class相关、对象操作、线程调度、系统信息获取、内存屏障、数组操作等几类。&lt;/font&gt;</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780058368411-1a713d65-f76d-49e1-acf4-5a5b2c60e1f3.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<font style="color:rgb(0, 0, 0);">在Class相关部分主要提供Class和它的静态字段的操作相关方法，包含静态字段内存定位、定义类、定义匿名类、检验&确保初始化等。</font>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">// 获取给定静态字段的内存地址偏移量，这个值对于给定的字段是唯一且固定不变的
+public native long staticFieldOffset(Field f);
+// 获取一个静态类中给定字段的对象指针
+public native Object staticFieldBase(Field f);
+// 判断是否需要初始化一个类，通常在获取一个类的静态属性的时候（因为一个类如果没初始化，它的静态属性也不会初始化）使用。 当且仅当ensureClassInitialized方法不生效时返回false。
+public native boolean shouldBeInitialized(Class&lt;?&gt; c);
+// 检测给定的类是否已经初始化。通常在获取一个类的静态属性的时候（因为一个类如果没初始化，它的静态属性也不会初始化）使用。
+public native void ensureClassInitialized(Class&lt;?&gt; c);
+// 定义一个类，此方法会跳过JVM的所有安全检查，默认情况下，ClassLoader（类加载器）和ProtectionDomain（保护域）实例来源于调用者
+public native Class&lt;?&gt; defineClass(String name, byte[] b, int off, int len, ClassLoader loader, ProtectionDomain protectionDomain);
+// 定义一个匿名类
+public native Class&lt;?&gt; defineAnonymousClass(Class&lt;?&gt; hostClass, byte[] data, Object[] cpPatches);</code></pre></figure>
+<font style="color:rgb(56, 56, 56);">在对象操作部分主要包含对象成员属性相关操作及非常规的对象实例化方式等相关方法。</font>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">// 返回对象成员属性在内存地址相对于此对象的内存地址的偏移量
+public native long objectFieldOffset(Field f);
+// 获得给定对象的指定地址偏移量的值，与此类似操作还有：getInt，getDouble，getLong，getChar等
+public native Object getObject(Object o, long offset);
+// 给定对象的指定地址偏移量设值，与此类似操作还有：putInt，putDouble，putLong，putChar等
+public native void putObject(Object o, long offset, Object x);
+// 从对象的指定偏移量处获取变量的引用，使用volatile的加载语义
+public native Object getObjectVolatile(Object o, long offset);
+// 存储变量的引用到对象的指定的偏移量处，使用volatile的存储语义
+public native void putObjectVolatile(Object o, long offset, Object x);
+// 有序、延迟版本的putObjectVolatile方法，不保证值的改变被其他线程立即看到。只有在field被volatile修饰符修饰时有效
+public native void putOrderedObject(Object o, long offset, Object x);
+// 绕过构造方法、初始化代码来创建对象
+public native Object allocateInstance(Class&lt;?&gt; cls) throws InstantiationException;</code></pre></figure>
+<h1 id="jdk17-bypass">JDK17 Bypass<a class="anchor" href="#jdk17-bypass" aria-hidden="true">#</a></h1>
+<p><strong>&lt;font style="color:rgb(0, 0, 0);"&gt;sun.misc和sun.reflect包可供所有JDK版本（包括JDK17）中的工具和库进行反射&lt;/font&gt;</strong>&lt;font style="color:rgb(0, 0, 0);"&gt;，而在sun.misc包下就有着Unsafe类。那么该如何利用Unsafe来打破JDK17及以上的强封装module限制呢？&lt;/font&gt;</p>
+<font style="color:rgb(0, 0, 0);">在Java中，setAccessible是一个用于改变Java反射时对私有属性或方法访问限制的方法。它是java.lang.reflect.AccessibleObject类的一个方法，该类是Field、Method和Constructor等类的超类。setAccessible(true)方法允许绕过Java的访问控制检查，从而访问私有（private）或受保护（protected）的属性和方法。</font>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780058451031-0b433208-4949-4ebc-b6bf-6e4d033dd960.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<font style="color:rgb(56, 56, 56);">跟进</font><font style="color:rgb(0, 0, 0);">setAccessible方法，首先调用AccessibleObject类的静态方法checkPermission，该方法检查当前的安全策略是否允许改变访问控制；如果不允许，会抛出SecurityException。</font>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780058522926-3a60a164-cf36-4b16-9800-a9503cfa7ca0.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">&lt;font style="color:rgb(0, 0, 0);"&gt;接着，当设置非公共字段或方法的访问权限为true时，会调用checkCanSetAccessible方法，这个方法检查调用setAccessible方法的类是否有权限改变访问控制。Reflection.getCallerClass()方法获取调用setAccessible方法的类，不包括匿名内部类。&lt;/font&gt;<img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780058659729-a55d5381-53da-4a17-a1af-16ffe977e828.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">&lt;font style="color:rgb(0, 0, 0);"&gt;跟进java.lang.reflect.AccessibleObject#checkCanSetAccessible方法，可以看到，callerModule获取调用者的模块，declaringModule获取声明成员（方法或字段）的类的模块，如果调用者的模块与声明成员的类的模块相同，或者调用者是未知模块（Object.class.getModule()通常返回null），则允许访问。&lt;/font&gt;<img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780059021387-0cc0f375-abad-409f-9911-18fe6cdcc23f.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<font style="color:rgb(60, 72, 88);">只要判断我们调用者类和目标类是一个module，或者</font>**<font style="color:rgb(60, 72, 88);">调用类的module和Object类的module一样</font>**<font style="color:rgb(60, 72, 88);">，就可以有修改权限</font>
+<font style="color:rgb(0, 0, 0);">因此，可以尝试利用Unsafe类来修改当前类的module属性和java.*下类的module属性一致来进行绕过。</font>
+<font style="color:rgb(0, 0, 0);">在Unsafe类中，存在方法getAndSetObject，该方法是一个用于原子操作的方法，它主要用于在多线程环境下对对象的字段进行安全的更新操作，类似于反射赋值，可以利用其修改调用类的module。</font>![](https://cdn.nlark.com/yuque/0/2026/png/56615711/1780059421278-202cd600-e2c3-4c4d-8eda-eca0fc512908.png)
+<h2 id="代码示例">代码示例<a class="anchor" href="#代码示例" aria-hidden="true">#</a></h2>
+<p>不过在高版本的JDK17中对sun.misc包进行了限制，不能直接import，我们需要再绕一下</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780060803039-c85bb88f-f79c-41ad-8a35-26ed4b79b91d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+
+public class UnsafeBypass17 {
+    public static void main(String[] args) throws Exception{
+        //先获取Unsafe实例
+        Class&lt;?&gt; unsafeClass = Class.forName(&quot;sun.misc.Unsafe&quot;);
+        Field theUnsafe = unsafeClass.getDeclaredField(&quot;theUnsafe&quot;);
+        theUnsafe.setAccessible(true);
+        Object unsafe = theUnsafe.get(null);
+        //获取objectFieldOffset方法
+        Method objectFieldOffset = unsafeClass.getMethod(&quot;objectFieldOffset&quot;, Field.class);
+        //获取getAndSetObject方法
+        Method getAndSetObject = unsafeClass.getMethod(&quot;getAndSetObject&quot;, Object.class, long.class, Object.class);
+
+        //获取Runtime.class和它的module字段偏移量
+        Class&lt;? extends Runtime&gt; runtimeClass = Runtime.getRuntime().getClass();
+        long moduleOffset = (long) objectFieldOffset.invoke(unsafe, Class.class.getDeclaredField(&quot;module&quot;));
+
+        //修改Runtime的模块
+        Module module = UnsafeBypass17.class.getModule();
+        getAndSetObject.invoke(unsafe, runtimeClass, moduleOffset, module);
+
+        //通过反射获取Runtime的私有属性
+        Field currentField = runtimeClass.getDeclaredField(&quot;currentRuntime&quot;);
+        currentField.setAccessible(true);
+        System.out.println(currentField.get(null));
+
+
+    }
+}</code></pre></figure>
+<p>成功绕过</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780061793247-5e9ba0d0-db73-4d06-a161-a26801eb7f7e.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="eu0siv788foo67ir.html"><span>← 更新一篇</span><b>Agent内存马基础</b></a><a class="pager-item next" href="dq7sz6k07hbnai0z.html"><span>更早一篇 →</span><b>JDK21强封装突破</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#代码示例">代码示例</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

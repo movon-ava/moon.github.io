@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shiro 721 · 月笔记</title>
+<meta name="description" content="在shiro 550中。Cookie使用的AES加密秘钥为硬编码，所以我们可以通过构造恶意序列化数据并使用固定的加密秘钥进行加密恶意序列发送给服务端，进而达到攻击的目的，但在shiro的后续版本，官方修复了这个漏洞，对于每一个Cookie，都是用不同的加密秘钥进行加解密 环境搭建 下载对应的war包，将后缀改成zip解压出来 SHIRO-…">
+<meta property="og:title" content="shiro 721 · 月笔记">
+<meta property="og:description" content="在shiro 550中。Cookie使用的AES加密秘钥为硬编码，所以我们可以通过构造恶意序列化数据并使用固定的加密秘钥进行加密恶意序列发送给服务端，进而达到攻击的目的，但在shiro的后续版本，官方修复了这个漏洞，对于每一个Cookie，都是用不同的加密秘钥进行加解密 环境搭建 下载对应的war包，将后缀改成zip解压出来 SHIRO-…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/tdk99xy7yt3oc384.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/tdk99xy7yt3oc384.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=漏洞研究">漏洞研究</a>
+      <span>/</span><span class="crumb-current">漏洞研究 / 组件 / shiro</span>
+    </nav>
+    <h1>shiro 721</h1>
+    <div class="article-meta">
+      <span>2026-04-01</span><span class="dot">·</span>
+      <span>6628 字</span><span class="dot">·</span>
+      <span>约 15 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/tdk99xy7yt3oc384" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<p>在shiro 550中。Cookie使用的AES加密秘钥为硬编码，所以我们可以通过构造恶意序列化数据并使用固定的加密秘钥进行加密恶意序列发送给服务端，进而达到攻击的目的，但在shiro的后续版本，官方修复了这个漏洞，对于每一个Cookie，都是用不同的加密秘钥进行加解密</p>
+<h1 id="环境搭建">环境搭建<a class="anchor" href="#环境搭建" aria-hidden="true">#</a></h1>
+<p>下载对应的war包，将后缀改成zip解压出来</p>
+<p><a href="https://github.com/jas502n/SHIRO-721/blob/master/samples-web-1.4.1.war" target="_blank" rel="noopener noreferrer">SHIRO-721/samples-web-1.4.1.war at master · jas502n/SHIRO-721</a></p>
+<p>之后下载CommonsCollections3.2.1的jar包</p>
+<p><a href="https://repo1.maven.org/maven2/commons-collections/commons-collections/3.2.1/commons-collections-3.2.1.jar" target="_blank" rel="noopener noreferrer">https://repo1.maven.org/maven2/commons-collections/commons-collections/3.2.1/commons-collections-3.2.1.jar</a></p>
+<p>替换WEB-INF/lib下的commons-collection-3.2.2.jar包</p>
+<p>新建一个Tomcat项目，解压出来的包放到webapp目录下</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1774958464910-ae6fab9b-8e2b-487d-94c4-e8de5123571e.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>再将WEB-INF/lib加入Libraies中</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1774958573088-2fe4ae41-6bef-402c-bd59-70d6d9bc1f64.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h1 id="漏洞分析">漏洞分析<a class="anchor" href="#漏洞分析" aria-hidden="true">#</a></h1>
+<h2 id="利用条件">利用条件<a class="anchor" href="#利用条件" aria-hidden="true">#</a></h2>
+<font style="color:rgb(80, 80, 92);">漏洞影响版本是 1.2.5 <= Apache Shiro <= 1.4.1</font>
+<ul><li>可以获取合法用户的Cookie RememberMe值</li><li>RememberMe值使用AES-CBC模式加密</li><li>密文可控</li></ul>
+<h2 id="padding-oracle-attack加密分析">Padding Oracle Attack加密分析<a class="anchor" href="#padding-oracle-attack加密分析" aria-hidden="true">#</a></h2>
+<font style="color:rgb(80, 80, 92);">这里简单说下 Padding Oracle Attack 加密数据整体过程：</font>
+<ol><li>&lt;font style="color:rgb(80, 80, 92);"&gt;选择一个明文&lt;/font&gt;&lt;font style="color:rgb(80, 80, 92);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;P&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt;，用来生成你想要的密文&lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;C&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt;；&lt;/font&gt;</li><li>&lt;font style="color:rgb(80, 80, 92);"&gt;使用适当的 Padding 将字符串填充为块大小的倍数，然后将其拆分为从 1 到 N 的块；&lt;/font&gt;</li><li>&lt;font style="color:rgb(80, 80, 92);"&gt;生成一个随机数据块（&lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;C[n]&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt; &lt;/font&gt;&lt;font style="color:rgb(80, 80, 92);"&gt;表示最后一个密文块）；&lt;/font&gt;</li><li>&lt;font style="color:rgb(80, 80, 92);"&gt;对于每一个明文块，从最后一块开始：&lt;/font&gt;<ol><li>&lt;font style="color:rgb(80, 80, 92);"&gt;创建一个包括两块的密文C’，其是通过一个空块（00000…）与最近生成的密文块&lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;C[n+1]&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt;（如果是第一轮则是随机块）组合成的；&lt;/font&gt;</li><li>&lt;font style="color:rgb(80, 80, 92);"&gt;这步容易理解，就是Padding Oracle的基本攻击原理：修改空块的最后一个字节直至Padding Oracle没有出现错误为止，然后继续将最后一个字节设置为2并修改最后第二个字节直至Padding Oracle没有出现错误为止，依次类推，继续计算出倒数第3、4…个直至最后一个数据为止；&lt;/font&gt;</li><li>&lt;font style="color:rgb(80, 80, 92);"&gt;在计算完整个块之后，将它与明文块&lt;/font&gt;&lt;font style="color:rgb(80, 80, 92);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;P[n]&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt; &lt;/font&gt;&lt;font style="color:rgb(80, 80, 92);"&gt;进行XOR一起创建&lt;/font&gt;&lt;font style="color:rgb(80, 80, 92);"&gt; &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;C[n]&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt;；&lt;/font&gt;</li><li>&lt;font style="color:rgb(80, 80, 92);"&gt;对后续的每个块重复上述过程（在新的密文块前添加一个空块，然后进行Padding Oracle爆破计算）；&lt;/font&gt;</li></ol></li></ol>
+<font style="color:rgb(80, 80, 92);">简单地说，每一个密文块解密为一个未知值，然后与前一个密文块进行XOR。通过仔细选择前一个块，我们可以控制下一个块解密来得到什么。即使下一个块解密为一堆无用数据，但仍然能被XOR化为我们控制的值，因此可以设置为任何我们想要的值。</font>
+<font style="color:rgb(80, 80, 92);"></font>
+<h2 id="ltfont-stylecolorrgb80-80-92gt漏洞代码分析ltfontgt">&lt;font style="color:rgb(80, 80, 92);"&gt;漏洞代码分析&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb80-80-92gt漏洞代码分析ltfontgt" aria-hidden="true">#</a></h2>
+<p>在shiro721中，秘钥是动态生成的</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775002941614-e280d4f4-2d6b-49fa-a863-59ae02f93dbc.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>秘钥是通过generateNewKKey获取的，接下来我们在此打个断点，进行调试分析</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775030218928-d2c65de6-9e24-405d-8332-8912944a24ac.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>这里获取到了一个随机数生成器，跟进init</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775030352466-98406590-21e5-4558-a027-59ea80d70908.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>这里的var4是AESKeyGenerator，跟进engineInit方法，进行了AES初始化</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775030404013-79e09746-538f-4394-ba7e-c39785bb1b08.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775030433157-715acc44-d55b-4f3c-8b91-dc1eae5f6fda.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">&lt;font style="color:rgb(80, 80, 92);"&gt;回到 &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;org.apache.shiro.crypto.AbstractSymmetricCipherService#generateNewKey()&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt;，跟进 &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;generateKey()&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt; 方法&lt;/font&gt;</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775030473097-a49d0f9e-d2db-4565-a9a7-714a8903978a.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>手动在AESKeyGenerator#engineGenerateKey()方法下个断点</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775030538148-7f2e9d07-c341-482c-9ffa-15e6f31cfc2c.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>可以看到这里生成了一个16位的秘钥序列，并且返回一个SecretKeySpec对象，再使用getEncoded方法获取key秘钥序列</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775030763196-37095e54-8f6c-4afb-9bee-5e5ed0d3a63e.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>至此就是Shiro721完整的密钥生成过程</p>
+<h2 id="padding-oracle-attack攻击">Padding Oracle Attack攻击<a class="anchor" href="#padding-oracle-attack攻击" aria-hidden="true">#</a></h2>
+<p>在Shiro 721场景中，Padding Oracle Attack攻击需要服务器返回两个不同的特征来判断IV是否正确</p>
+<ul><li>IV错误时，服务器响应报文的Set-Cookie头字段返回rememberMe=deleteMe</li><li>IV正确时，服务端返回正确的响应报文</li></ul>
+<p>我们可以通过响应头来判断明文填充是否正确，进而爆破出中间值</p>
+<p>接下来我们来分析对于不正确的Cookie，Shiro是怎么处理的</p>
+<h3 id="padding错误处理">Padding错误处理<a class="anchor" href="#padding错误处理" aria-hidden="true">#</a></h3>
+<p>解密方法在&lt;font style="color:#080808;background-color:#ffffff;"&gt;AbstractRememberMeManager#decrypt()&lt;/font&gt;</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775044128015-fe2cc114-0c06-4af6-a64d-d2fe535a826c.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>跟进cipherService.decrypt()方法，最终到crypt方法中调用doFinal方法</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775044540398-e3532c60-5d21-4987-8ef9-dac7386b53aa.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775044570238-a609c56f-9e59-4f74-b4d4-2a011b015edf.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775044576117-938ad31e-46d2-42df-9dea-6bf7f42ba816.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775044600671-5cecb484-98ec-430b-992f-475ac77c663a.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>doFinal方法会返回两个异常，分别用于捕获块大小异常和填充错误异常。异常最终会被&lt;font style="color:#080808;background-color:#ffffff;"&gt;getRememberedPrincipals()方法捕获，并执行onRememberedPrincipalFailure()方法&lt;/font&gt;<img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775044927590-117d9375-b3be-4b10-9353-591b885bd974.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;onRememberedPrincipalFailure()&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt; 方法调用了 &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;forgetIdentity()&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt;。在 Shiro550 中我们分析过，该方法会调用 &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;removeFrom()&lt;/font&gt;</code>&lt;font style="color:rgb(80, 80, 92);"&gt;，并且会在response头部添加字段 &lt;/font&gt;<code>&lt;font style=&quot;color:rgb(83, 83, 96);&quot;&gt;Set-Cookie: rememberMe=deleteMe&lt;/font&gt;</code></p>
+<font style="color:rgb(80, 80, 92);">倘若Padding结果不正确的话，响应包就会返回 </font>`<font style="color:rgb(83, 83, 96);">Set-Cookie: rememberMe=deleteMe</font>`<font style="color:rgb(80, 80, 92);"> 。</font>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775045128316-ed51b184-ee57-45c1-bd92-a5c734788855.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="padding正确反序列化处理">Padding正确，反序列化处理<a class="anchor" href="#padding正确反序列化处理" aria-hidden="true">#</a></h3>
+<p>Shiro中关于反序列化的处理早DefaultSerializer#deserialize()中</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775045474341-13222173-65a7-47e4-b4ef-2ea380483050.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>如果反序列化错误，也会抛出异常，最终被getRemeberedPrincipals方法捕获，并返回rememberMe=deleteMe</p>
+<font style="color:rgb(80, 80, 92);">但是对于 Java 来说，反序列化是以 Stream 的方式按顺序进行的，向其后添加或更改一些字符串并不会影响正常反序列化。</font>
+<font style="color:rgb(80, 80, 92);"></font>
+<h1 id="ltfont-stylecolorrgb80-80-92gt漏洞利用ltfontgt">&lt;font style="color:rgb(80, 80, 92);"&gt;漏洞利用&lt;/font&gt;<a class="anchor" href="#ltfont-stylecolorrgb80-80-92gt漏洞利用ltfontgt" aria-hidden="true">#</a></h1>
+<h2 id="靶场搭建">靶场搭建<a class="anchor" href="#靶场搭建" aria-hidden="true">#</a></h2>
+<p>通过Docker来快速搭建漏洞利用环境</p>
+<figure class="code-block" data-lang="java"><figcaption><span class="code-lang">java</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-java">docker pull docker.io/vulfocus/shiro-721:latest
+docker run -d -p 10000:8080 vulfocus/shiro-721:latest</code></pre></figure>
+<h2 id="攻击流程">攻击流程<a class="anchor" href="#攻击流程" aria-hidden="true">#</a></h2>
+<h3 id="工具利用">工具利用<a class="anchor" href="#工具利用" aria-hidden="true">#</a></h3>
+<p>获取合法用户RememberMe cookie</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775049298805-a879473d-fa72-44ed-b5a9-076c66072f16.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>利用shiro反序列化工具进行攻击</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1775049487211-539d4313-cd3f-4d7f-9363-2c5cf418489d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="nhdd8igtc3kb8ftn.html"><span>← 更新一篇</span><b>RMI基础</b></a><a class="pager-item next" href="cdoa7kxmlyol3s5e.html"><span>更早一篇 →</span><b>Padding Oracle Attack</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#利用条件">利用条件</a></li><li class="toc-l2"><a href="#padding-oracle-attack加密分析">Padding Oracle Attack加密分析</a></li><li class="toc-l2"><a href="#ltfont-stylecolorrgb80-80-92gt漏洞代码分析ltfontgt">&amp;lt;font style=&quot;color:rgb(80, 80, 92);&quot;&amp;gt;漏洞代码分析&amp;lt;/font&amp;gt;</a></li><li class="toc-l2"><a href="#padding-oracle-attack攻击">Padding Oracle Attack攻击</a></li><li class="toc-l3"><a href="#padding错误处理">Padding错误处理</a></li><li class="toc-l3"><a href="#padding正确反序列化处理">Padding正确，反序列化处理</a></li><li class="toc-l2"><a href="#靶场搭建">靶场搭建</a></li><li class="toc-l2"><a href="#攻击流程">攻击流程</a></li><li class="toc-l3"><a href="#工具利用">工具利用</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

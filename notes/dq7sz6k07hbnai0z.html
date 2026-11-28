@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JDK21强封装突破 · 月笔记</title>
+<meta name="description" content="前言 任何试图通过 Field.setAccessible(true) 或 Method.setAccessible(true) 访问 java.base 模块内部类的代码，运行时立刻抛出 InaccessibleObjectException 。 我们了解过在JDK17中反射限制的突破，是利用Unsafe API来突破限制，本文我们将详…">
+<meta property="og:title" content="JDK21强封装突破 · 月笔记">
+<meta property="og:description" content="前言 任何试图通过 Field.setAccessible(true) 或 Method.setAccessible(true) 访问 java.base 模块内部类的代码，运行时立刻抛出 InaccessibleObjectException 。 我们了解过在JDK17中反射限制的突破，是利用Unsafe API来突破限制，本文我们将详…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="月笔记">
+<meta property="og:url" content="https://movon-ava.github.io/moon.github.io/notes/dq7sz6k07hbnai0z.html">
+<link rel="canonical" href="https://movon-ava.github.io/moon.github.io/notes/dq7sz6k07hbnai0z.html">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233aa9f0'/%3E%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E%3C/svg%3E">
+<script>try{var de=document.documentElement;de.classList.add("js");if(/[?&]motion=off/.test(location.search))de.classList.add("no-motion");var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];var t=q||localStorage.getItem('dsh-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.__ROOT__="../";window.__SITE__={"title": "月笔记"};</script>
+</head>
+<body class="page-post">
+<div class="scroll-progress" id="scrollProgress"></div>
+<header class="nav" id="siteNav">
+  <a class="brand" href="../index.html" aria-label="回到首页">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+    <span class="brand-text"><b>月笔记</b><i>moonlight · notes</i></span>
+  </a>
+  <nav class="nav-links"><a href="../index.html">首页</a><a href="../notes/index.html" class="active">全部笔记</a><a href="../about.html">关于</a></nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="搜索" title="搜索 (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+      <span class="icon-sun"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span><span class="icon-moon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg></span>
+    </button>
+  </div>
+</header>
+<main class="site-main">
+<article class="article" id="top">
+  <div class="article-head">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="../index.html">首页</a><span>/</span>
+      <a href="index.html?cat=运行时安全">运行时安全</a>
+      <span>/</span><span class="crumb-current">运行时安全 / 反射 / 反射绕过 / Unsafe</span>
+    </nav>
+    <h1>JDK21强封装突破</h1>
+    <div class="article-meta">
+      <span>2026-06-09</span><span class="dot">·</span>
+      <span>1.6 万字</span><span class="dot">·</span>
+      <span>约 35 分钟</span>
+      <a class="source" href="https://www.yuque.com/jiangyueshi-xoot8/eptvim/dq7sz6k07hbnai0z" target="_blank" rel="noopener noreferrer">语雀原文 ↗</a>
+    </div>
+  </div>
+  <div class="article-body" id="articleBody">
+<h1 id="前言">前言<a class="anchor" href="#前言" aria-hidden="true">#</a></h1>
+<p>任何试图通过 <code>Field.setAccessible(true)</code> 或 <code>Method.setAccessible(true)</code> 访问 <code>java.base</code> 模块内部类的代码，运行时立刻抛出 <code>InaccessibleObjectException</code>。</p>
+<p>我们了解过在JDK17中反射限制的突破，是利用Unsafe API来突破限制，本文我们将详细学习在JDK21中从Unsafe到IMPL_LOOKUP的权限提升利用链原理，和jdk17是一样的</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">import java.lang.reflect.Field;
+
+public class Test {
+    public static void main(String[] args) throws Exception{
+        Field field = Class.forName(&quot;java.lang.invoke.MethodHandles$Lookup&quot;).getDeclaredField(&quot;IMPL_LOOKUP&quot;);
+        field.setAccessible(true);
+    }
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780391270882-137735fb-9dde-47d9-bcfc-73526d0ff434.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>检查逻辑在java.lang.reflect.AccessibleObject#checkCanSetAccessible(java.lang.Class&lt;?&gt;, java.lang.Class&lt;?&gt;, boolean)这个方法中</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">    private boolean checkCanSetAccessible(Class&lt;?&gt; caller,
+                                          Class&lt;?&gt; declaringClass,
+                                          boolean throwExceptionIfDenied) {
+        if (caller == MethodHandle.class) {
+            throw new IllegalCallerException();   // should not happen
+        }
+
+        if (caller == null) {
+            // No caller frame when a native thread attaches to the VM
+            // only allow access to a public accessible member
+            boolean canAccess = Reflection.verifyPublicMemberAccess(declaringClass, declaringClass.getModifiers());
+            if (!canAccess &amp;&amp; throwExceptionIfDenied) {
+                throwInaccessibleObjectException(caller, declaringClass);
+            }
+            return canAccess;
+        }
+
+        Module callerModule = caller.getModule();
+        Module declaringModule = declaringClass.getModule();
+
+        if (callerModule == declaringModule) return true;
+        if (callerModule == Object.class.getModule()) return true;
+        if (!declaringModule.isNamed()) return true;
+
+        String pn = declaringClass.getPackageName();
+        int modifiers = ((Member)this).getModifiers();
+
+        // class is public and package is exported to caller
+        boolean isClassPublic = Modifier.isPublic(declaringClass.getModifiers());
+        if (isClassPublic &amp;&amp; declaringModule.isExported(pn, callerModule)) {
+            // member is public
+            if (Modifier.isPublic(modifiers)) {
+                return true;
+            }
+
+            // member is protected-static
+            if (Modifier.isProtected(modifiers)
+                &amp;&amp; Modifier.isStatic(modifiers)
+                &amp;&amp; isSubclassOf(caller, declaringClass)) {
+                return true;
+            }
+        }
+
+        // package is open to caller
+        if (declaringModule.isOpen(pn, callerModule)) {
+            return true;
+        }
+
+        if (throwExceptionIfDenied) {
+            throwInaccessibleObjectException(caller, declaringClass);
+        }
+        return false;
+    }</code></pre></figure>
+<p>方法检查目标成员所在包是否对调用者模块 <code>open</code>。<code>java.base</code> 模块的 <code>java.lang.invoke</code> 包既没有 export 给未命名模块的深度反射权限，更没有 <code>opens</code>，这条路被堵死。</p>
+<p>但 JDK 自身内部仍然需要跨模块的深度访问能力。这个能力被封装在一个特殊对象里——<code>MethodHandles.Lookup</code> 类的静态字段 <code>IMPL_LOOKUP</code>。拿到它，等价于拿到 JVM 内部的万能钥匙。</p>
+<h1 id="环境验证">环境验证<a class="anchor" href="#环境验证" aria-hidden="true">#</a></h1>
+<p><strong>验证模块系统可用</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">java --list-modules</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780392195266-f2a08953-0d1d-45c0-b4f8-7ee56fc3fb6d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p><strong>验证模块封装生效</strong></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">public class Test {
+    public static void main(String[] args) throws Exception{
+        Field field = Class.forName(&quot;java.lang.invoke.MethodHandles$Lookup&quot;).getDeclaredField(&quot;IMPL_LOOKUP&quot;);
+        System.out.println(&quot;对象获取成功：&quot; + field);
+        System.out.println(&quot;对象类型：&quot; + field.getType());
+        System.out.println(&quot;对象修饰符：&quot; + field.getModifiers());
+        field.setAccessible(true);
+    }
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780392326684-dfaa5128-67a6-4ec1-a281-c1bb9027b51d.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><code>Field 修饰符: 24</code>。24 = <code>0x18</code> = <code>Modifier.STATIC (0x08) | Modifier.FINAL (0x10)</code>，说明 <code>IMPL_LOOKUP</code> 是一个 <code>static final</code> 字段。这是一个包级私有（package-private）的静态常量——它没有 <code>public</code>/<code>private</code>/<code>protected</code> 修饰符（第 0~2 位均为 0）。说明IMPL_LOOKUP字段只能在java.lang.invoke包内部使用</p>
+<h1 id="模块系统访问控制分析">模块系统访问控制分析<a class="anchor" href="#模块系统访问控制分析" aria-hidden="true">#</a></h1>
+<p>在了解如何绕过前，我们必须要知道具体的检查逻辑</p>
+<p>主要看java.lang.reflect.AccessibleObject#checkCanSetAccessible(java.lang.Class&lt;?&gt;, java.lang.Class&lt;?&gt;, boolean)这个方法</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780393476304-168707cf-612d-451d-bca5-f471922a40f0.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>未命名模块就是所有不在model-path（模块路径），而在classpath（类路径）上加载的代码</p>
+<p>为了保证兼容性，未命名模块拥有非常宽松的权限：</p>
+<ul><li><strong>全开放：</strong> 未命名模块可以访问所有其他模块（包括系统自带的 java.base 等）<strong>导出（exports）</strong>出来的所有公共类。</li><li><strong>全导出：</strong> 未命名模块中定义的所有包，对所有其他模块都是可见的（尽管命名模块不能直接依赖它，见下文）。</li><li><strong>名字为空：</strong> 如果你在代码里调用 class.getModule().getName()，对于未命名模块，它会返回 null。</li></ul>
+<p><strong>核心判断在 <em>*<code>**declaringModule.isOpen(pn, callerModule)**</code></strong>。<strong><code>java.base</code> 模块的 <code>module-info.java</code> 里，<code>java.lang.invoke</code> 包只有 <code>exports</code>（允许其他模块在</strong>编译时<strong>和</strong>运行时<strong>访问这个包里的 public 类和成员），没有 <code>opens</code>（允许其他模块在</strong>运行时<strong>对这个包进行</strong>深度反射访问*</em>）。因此该检查必定返回 <code>false</code>。<img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780395301638-f5c0f769-1208-4363-90e1-2998cdd34223.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h1 id="methodhandlerlookup的信任体系">MethodHandler.Lookup的信任体系<a class="anchor" href="#methodhandlerlookup的信任体系" aria-hidden="true">#</a></h1>
+<p><code>MethodHandles.Lookup</code> 是 JDK 方法句柄机制的访问控制核心。每个 Lookup 实例携带两个关键属性：lookupClass（视角类）和 allowedModes（访问模式位掩码）。JVM 根据这两个属性决定该 Lookup 能访问哪些成员。</p>
+<h2 id="方法句柄">方法句柄<a class="anchor" href="#方法句柄" aria-hidden="true">#</a></h2>
+<p>方法句柄就像c中的函数指针，它是<strong>一种轻量级、强类型、可直接执行的的方法引用</strong>。</p>
+<p>方法句柄是为了解决反射的一些缺点而产生：</p>
+<ul><li><strong>性能：</strong> 反射在每次调用时都要检查权限、进行参数的装箱/拆箱、类型检查，开销较大。方法句柄在创建（Lookup）时进行检查，一旦生成，JVM 的 JIT 编译器可以像对待普通字节码一样对其进行<strong>内联优化</strong>，速度接近直接调用。</li><li><strong>权限模型：</strong> 反射是在运行时每次调用 invoke 都查一遍权限。方法句柄的权限检查发生在<strong>获取句柄（Lookup）</strong>的时候。如果你能拿到一个句柄，说明你已经通过了权限检查。</li><li><strong>灵活性：</strong> 它不只是为了调用方法，还可以进行“函数式”的变换（比如绑定参数、改变参数顺序、适配类型等）。</li></ul>
+<p><strong>方法句柄与模块系统之间的关系：</strong></p>
+<ul><li><strong>强封装：</strong> 在 Java 9+ 的模块系统中，即使你拿到了 MethodHandles.Lookup 对象，如果你尝试去查找一个没有对你 opens（开启）或 exports（导出）的包里的方法，查找过程会<strong>直接失败</strong>（抛出 IllegalAccessException）。</li><li><strong>权限转移：</strong> 方法句柄有一个强大的特性——<strong>权限转移</strong>。</li><li>如果 A 模块（拥有私有权限）获取了一个私有方法的 MethodHandle。</li><li>A 模块可以把这个 MethodHandle 传给 B 模块。</li><li>B 模块即使没有访问 A 模块私有成员的权限，也可以直接执行这个句柄。</li><li>这就好比 A 把自己家的<strong>钥匙</strong>（句柄）直接给了 B，而不需要 B 去翻墙（反射）。</li></ul>
+<h2 id="访问模式位定义">访问模式位定义<a class="anchor" href="#访问模式位定义" aria-hidden="true">#</a></h2>
+<p>定义在java.lang.invoke.MethodHandles.Lookup中</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780396523970-475bd784-e2e5-45d0-bf41-002668b1f717.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">常量</th><th style="text-align:center">十六进制</th><th style="text-align:center">二进制</th><th style="text-align:center">含义</th></tr></thead><tbody><tr><td style="text-align:center">PUBLIC</td><td style="text-align:center">0x01</td><td style="text-align:center">0000001</td><td style="text-align:center">只能访问公共成员</td></tr><tr><td style="text-align:center">PRIVATE</td><td style="text-align:center">0x02</td><td style="text-align:center">0000010</td><td style="text-align:center">可以访问私有成员（要求必须在同一个类中）</td></tr><tr><td style="text-align:center">PROTECTED</td><td style="text-align:center">0x04</td><td style="text-align:center">0000100</td><td style="text-align:center">可以访问受保护成员</td></tr><tr><td style="text-align:center">PACKAGE</td><td style="text-align:center">0x08</td><td style="text-align:center">0001000</td><td style="text-align:center">可以访问同包下的成员</td></tr><tr><td style="text-align:center">MODULE</td><td style="text-align:center">0x10</td><td style="text-align:center">0010000</td><td style="text-align:center">可以访问整个模块内导出的成员</td></tr><tr><td style="text-align:center">UNCONDITIONAL</td><td style="text-align:center">0x20</td><td style="text-align:center">0100000</td><td style="text-align:center">无条件公有访问</td></tr><tr><td style="text-align:center">ORIGINAL</td><td style="text-align:center">0x40</td><td style="text-align:center">1000000</td><td style="text-align:center">表示这个 Lookup 是否是从初始类创建的，没有经过转换</td></tr><tr><td style="text-align:center">TRUSTED</td><td style="text-align:center">0xFFFFFFFF</td><td style="text-align:center">全部置1</td><td style="text-align:center">完全可信</td></tr></tbody></table></div>
+<p><code>TRUSTED = -1</code> 在补码表示下即 <code>0xFFFFFFFF</code>，所有模式位全部置 1。持有 TRUSTED 模式的 Lookup 可以访问任意模块、任意包、任意访问级别的成员。</p>
+<h2 id="impl_lookup">IMPL_LOOKUP<a class="anchor" href="#impl_lookup" aria-hidden="true">#</a></h2>
+<h3 id="定义">定义<a class="anchor" href="#定义" aria-hidden="true">#</a></h3>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780396662617-8db74b57-7581-4288-8ae1-d814804ed464.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>三个参数：</p>
+<ul><li><code>lookupClass = Object.class</code>（位于 <code>java.lang</code> 包，<code>java.base</code> 模块）； </li><li><code>previousLookupClass = null</code>； </li><li><code>allowedModes = TRUSTED</code>。（自身权限） </li></ul>
+<p>它以 <code>java.base</code> 模块的视角持有完全信任的访问权限。我们可以在代码中通过 <code>MethodHandles.Lookup.class.getDeclaredField(&quot;IMPL_LOOKUP&quot;)</code> 获取其 Field 元数据。</p>
+<h3 id="权限检查流程">权限检查流程<a class="anchor" href="#权限检查流程" aria-hidden="true">#</a></h3>
+<p>当调用 <code>Lookup.findVirtual()</code>、<code>findStatic()</code>、<code>findGetter()</code> 等方法时，内部执行 <code>Lookup.checkAccess()</code>：</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780397155419-ce431de5-77a7-4fde-8213-26bb4cb974d7.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>可以看到当allowedModes位TRUSTED的时候所有访问检测就会短路。拿到这个对象，就拿到了 JVM 内部的超级权限。<img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780397329251-5a421e6c-1f57-47a7-964c-11209286433f.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="普通lookup的访问限制">普通lookup的访问限制<a class="anchor" href="#普通lookup的访问限制" aria-hidden="true">#</a></h3>
+<p>MethodHandler提供了一系列方法可以获取当前类的lookup信息</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+
+public class TestLookupModes {
+    public static void main(String[] args) throws Exception {
+
+        //获取当前类的Lookup以及该Lookup的信息
+        MethodHandles.Lookup myLookup = MethodHandles.lookup();
+        System.out.println(&quot;当前Lookup是：&quot; + myLookup);
+        System.out.println(&quot;lookupClass：&quot; + myLookup.lookupClass());
+        System.out.println(&quot;lookupModes：0x&quot; + Integer.toHexString(myLookup.lookupModes()));
+
+        // 尝试用普通 Lookup 访问内部 API
+        try {
+            Class&lt;?&gt; internalUnsafe = Class.forName(&quot;jdk.internal.misc.Unsafe&quot;);
+            myLookup.findStatic(internalUnsafe, &quot;getUnsafe&quot;,
+                    MethodType.methodType(internalUnsafe));
+            System.out.println(&quot;[+] 访问成功（不应到达此处）&quot;);
+        } catch (IllegalAccessException e) {
+            System.out.println(&quot;[-] 普通 Lookup 无法访问内部 API:&quot;);
+            System.out.println(&quot;    &quot; + e.getMessage());
+        }
+
+        // publicLookup 的权限更低
+        MethodHandles.Lookup pubLookup = MethodHandles.publicLookup();
+        System.out.println();
+        System.out.println(&quot;publicLookup: &quot; + pubLookup);
+        System.out.println(&quot;lookupModes: 0x&quot; +
+                Integer.toHexString(pubLookup.lookupModes()));
+    }
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780402831352-1766fc43-600d-471f-844c-bebbcf4ae750.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p> 在 JDK 21 环境下，普通 Lookup（0x5f） 哪怕在本地模块内权限全满，也因为缺失 <code>0x20</code> 权限而无法染指核心内部 API；而 publicLookup（0x20） 步子迈得大却毫无深层访问权。  </p>
+<h1 id="利用链分析">利用链分析<a class="anchor" href="#利用链分析" aria-hidden="true">#</a></h1>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/svg/40517814/1779611401845-7a2a93c5-a642-411f-bbf2-6b1794ec45aa.svg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p>整条利用链的入口是 <code>sun.misc.Unsafe</code>。sun.misc包是在jdk.unsupported 模块中的，我们来看一下这个模块的定义</p>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780403784904-c52a6ea3-b24f-4b77-af9d-29cfd7a48097.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><code>opens sun.misc</code> 意味着任何模块（包括未命名模块，即 classpath 代码）都可以对 <code>sun.misc</code> 包内的类执行 <code>setAccessible(true)</code>。JDK 保留这个口子的原因是大量生态框架（Netty、Gson、Kryo 等）依赖 <code>sun.misc.Unsafe</code>，贸然关闭会引发大面积兼容性灾难。</p>
+<h2 id="获取unsafe实例">获取Unsafe实例<a class="anchor" href="#获取unsafe实例" aria-hidden="true">#</a></h2>
+<p>我们可以通过theUnsafe字段来获取Unsafe的单例实例</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">private static final Unsafe theUnsafe = new Unsafe();</code></pre></figure>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun;
+
+import sun.misc.Unsafe;
+
+import java.lang.reflect.Field;
+
+public class GetUnsafe {
+    public static void main(String[] args) throws Exception{
+        Field theUnsafe = Unsafe.class.getDeclaredField(&quot;theUnsafe&quot;);
+        theUnsafe.setAccessible(true);
+        Unsafe unsafe = (Unsafe) theUnsafe.get(null);
+        System.out.println(unsafe.getClass().getName());
+    }
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780404246994-2c2fb474-95ea-474e-a508-62e644b0199a.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h2 id="从unsafe到impl_lookup">从Unsafe到IMPL_LOOKUP<a class="anchor" href="#从unsafe到impl_lookup" aria-hidden="true">#</a></h2>
+<p><code>Unsafe.getObject()</code> 直接从对象的内存布局中读取字段值，完全绕过 <code>java.lang.reflect</code> 的访问检查和模块系统的 opens 验证。</p>
+<h3 id="原理拆解">原理拆解<a class="anchor" href="#原理拆解" aria-hidden="true">#</a></h3>
+<blockquote><p>JVM 中的静态字段存储在类的元数据区域（Class 结构的 mirror 对象上）。<code>Unsafe.staticFieldOffset(Field)</code> 返回该字段在对应 Class 对象上的内存偏移量，<code>Unsafe.getObject(Class, offset)</code> 直接从该偏移量读取引用值。这两个操作发生在 JVM native 层，不经过任何 Java 层面的访问控制。</p></blockquote>
+<p>HotSpot 中 <code>Unsafe.getObject</code> 的 native 实现：</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">// src/hotspot/share/prims/unsafe.cpp
+ UNSAFE_ENTRY(jobject, Unsafe_GetObject(JNIEnv* env, jobject unsafe,
+                                        jobject obj, jlong offset)) {
+   oop p = JNIHandles::resolve(obj);
+   assert_field_offset_sane(p, offset);
+   oop v = HeapAccess&lt;&gt;::oop_load_at(p, offset);  // 直接内存读取
+   return JNIHandles::make_local(THREAD, v);
+ } UNSAFE_END</code></pre></figure>
+<p><code>HeapAccess::oop_load_at</code> 是裸内存读取，不涉及任何 Java 访问控制逻辑。这是绕过的根本原因——<strong>模块系统的检查运作在 Java 反射框架层面，而 Unsafe 在 JVM native 层面操作内存，两者不在同一个抽象层级。</strong></p>
+<hr class="rule">
+<p><strong>getDeclaredField</strong>只是去访问字段的元数据，不会触发去检查边界（只要没有SecurityManager，不过JDK21已经移除了），但是不能通过Field.get()，会触发checkCanSetAccessible，不过Unsafe是直接从内存读取的，不需要Filed.get()</p>
+<h3 id="代码实现">代码实现<a class="anchor" href="#代码实现" aria-hidden="true">#</a></h3>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun;
+
+import sun.misc.Unsafe;
+
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.reflect.Field;
+
+public class TestLookupModes {
+    public static MethodHandles.Lookup getImplLookup() throws Exception {
+        // Step 1: 获取 Unsafe 实例
+        Field theUnsafeField = Unsafe.class.getDeclaredField(&quot;theUnsafe&quot;);
+        theUnsafeField.setAccessible(true);
+        Unsafe unsafe = (Unsafe) theUnsafeField.get(null);
+
+        // Step 2: 获取 IMPL_LOOKUP 字段的 Field 对象
+        Field implLookupField = MethodHandles.Lookup.class
+                .getDeclaredField(&quot;IMPL_LOOKUP&quot;);
+
+        // Step 3: 通过 Unsafe 获取静态字段偏移量
+        long offset = unsafe.staticFieldOffset(implLookupField);
+
+        // Step 4: 直接从内存读取 IMPL_LOOKUP 的值
+        MethodHandles.Lookup implLookup = (MethodHandles.Lookup)
+                unsafe.getObject(MethodHandles.Lookup.class, offset);
+
+        return implLookup;
+    }
+
+    public static void main(String[] args) throws Exception {
+        MethodHandles.Lookup implLookup = getImplLookup();
+        System.out.println(&quot;[+] IMPL_LOOKUP: &quot; + implLookup);
+        System.out.println(&quot;[+] lookupModes: 0x&quot; +
+                Integer.toHexString(implLookup.lookupModes()));
+    }
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780405550786-71efb8aa-8598-4f82-b6ea-5da97a762ad4.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<p><code>lookupModes()</code> 方法内部会将 <code>allowedModes</code> 与 <code>ALL_MODES(0x7F)</code> 做 AND 运算再返回，因此 TRUSTED 模式的 <code>-1 &amp; 0x7F = 0x7F</code>。</p>
+<h2 id="利用impl_lookup突破模块边界">利用IMPL_LOOKUP突破模块边界<a class="anchor" href="#利用impl_lookup突破模块边界" aria-hidden="true">#</a></h2>
+<p>拿到IMPL_LOOKUP之后我们需要考虑之后可以干什么</p>
+<h3 id="动态打开任意模块包">动态打开任意模块包<a class="anchor" href="#动态打开任意模块包" aria-hidden="true">#</a></h3>
+<p><code>java.lang.Module</code> 类有一个非公有方法 <code>implAddOpens(String pn, Module other)</code>，可以在运行时将指定包对目标模块开放深度反射。正常代码无法调用它，但 IMPL_LOOKUP 不受此限制。<img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780405771954-d4beba6f-739c-463b-ab93-71c1237b5bd9.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">package moon5.fun;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+
+public class ModuleBreaker {
+    public static void main(String[] args) throws Throwable {
+        //直接调用之前的方法获取IMPL_LOOKUP
+        MethodHandles.Lookup implLookup = TestLookupModes.getImplLookup();
+
+        //先验证jdk.internal.misc不可反射
+        Module javaBase = Object.class.getModule();
+        Module myModule = ModuleBreaker.class.getModule();
+        System.out.println(&quot;[*] 打开前 jdk.internal.misc opened: &quot; +
+                javaBase.isOpen(&quot;jdk.internal.misc&quot;, myModule));
+
+        // 调用 Module.implAddOpens
+        MethodHandle implAddOpens = implLookup.findVirtual(
+                Module.class,
+                &quot;implAddOpens&quot;,
+                MethodType.methodType(void.class, String.class, Module.class)
+        );
+        implAddOpens.invoke(javaBase, &quot;jdk.internal.misc&quot;, myModule);
+
+        // 打开后验证
+        System.out.println(&quot;[+] 打开后 jdk.internal.misc opened: &quot; +
+                javaBase.isOpen(&quot;jdk.internal.misc&quot;, myModule));
+
+        // 现在可以用传统反射访问 jdk.internal.misc.Unsafe
+        Class&lt;?&gt; internalUnsafe = Class.forName(&quot;jdk.internal.misc.Unsafe&quot;);
+        java.lang.reflect.Method getUnsafe =
+                internalUnsafe.getDeclaredMethod(&quot;getUnsafe&quot;);
+        getUnsafe.setAccessible(true);  // 不再抛异常
+        Object theInternalUnsafe = getUnsafe.invoke(null);
+        System.out.println(&quot;[+] jdk.internal.misc.Unsafe: &quot; + theInternalUnsafe);
+
+    }
+}</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780406512394-d7839968-93c0-4e3f-adfb-a901ed3ac5a4.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="直接通过impl_lookup访问内存api">直接通过IMPL_LOOKUP访问内存API<a class="anchor" href="#直接通过impl_lookup访问内存api" aria-hidden="true">#</a></h3>
+<p>IMPL_LOOKUP 本身就拥有完全信任权限，可以直接通过 <code>findStatic</code> / <code>findVirtual</code> 获取任意内部方法的 MethodHandle，不需要先打开模块，场景一的价值在于"打开后可以用传统反射"，适合需要批量操作的情况。场景二更轻量，适合精确调用某个特定方法。</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">MethodHandles.Lookup implLookup = TestLookupModes.getImplLookup();
+        Class&lt;?&gt; internalUnsafeClass = Class.forName(&quot;jdk.internal.misc.Unsafe&quot;);
+        MethodHandle getUnsafe = implLookup.findStatic(
+                internalUnsafeClass,
+                &quot;getUnsafe&quot;,
+                MethodType.methodType(internalUnsafeClass)
+        );
+        System.out.println(getUnsafe.invoke());</code></pre></figure>
+<p><img src="https://cdn.nlark.com/yuque/0/2026/png/56615711/1780451605337-c86de540-89b6-4f0f-9b1f-0743085ad121.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></p>
+<h3 id="运行时字节码注入">运行时字节码注入<a class="anchor" href="#运行时字节码注入" aria-hidden="true">#</a></h3>
+<p>通过 IMPL_LOOKUP 调用 <code>MethodHandles.Lookup.defineClass(byte[])</code>，可以在任意包内定义新类</p>
+<p>在 <code>java.base</code> 模块的包内定义类需要字节码的包名与 lookupClass 一致。<code>defineClass</code> 内部会检查 <code>classBytes</code> 中定义的类的包名是否与 Lookup 的 <code>lookupClass</code> 所在包匹配。字节码生成可用 ASM 库或手工构造。</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text"> MethodHandles.Lookup implLookup = TestLookupModes.getImplLookup();
+        // 构造一个以 java.lang.Thread 为 lookupClass 的 Lookup
+        MethodHandle privateLookupCtor = implLookup.findConstructor(
+                MethodHandles.Lookup.class,
+                MethodType.methodType(void.class,
+                        Class.class, Class.class, int.class)
+        );
+        MethodHandles.Lookup threadLookup = (MethodHandles.Lookup)
+                privateLookupCtor.invoke(Thread.class, null, -1);
+
+        byte[] classBytes = getClassBytes();
+        Class&lt;?&gt; injected = threadLookup.defineClass(classBytes);
+        System.out.println(injected.getName());
+        injected.getDeclaredConstructor().newInstance();</code></pre></figure>
+<p>可以通过ASMplugin插件来生成</p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text">private static byte[] getClassBytes() {
+        ClassWriter classWriter = new ClassWriter(0);
+        FieldVisitor fieldVisitor;
+        RecordComponentVisitor recordComponentVisitor;
+        MethodVisitor methodVisitor;
+        AnnotationVisitor annotationVisitor0;
+
+        classWriter.visit(V21, ACC_PUBLIC | ACC_SUPER, &quot;java/lang/ShellCode&quot;, null, &quot;java/lang/Object&quot;, null);
+
+        classWriter.visitSource(&quot;ShellCode.java&quot;, null);
+
+        {
+            methodVisitor = classWriter.visitMethod(ACC_PUBLIC, &quot;&lt;init&gt;&quot;, &quot;()V&quot;, null, null);
+            methodVisitor.visitCode();
+            Label label0 = new Label();
+            methodVisitor.visitLabel(label0);
+            methodVisitor.visitLineNumber(5, label0);
+            methodVisitor.visitVarInsn(ALOAD, 0);
+            methodVisitor.visitMethodInsn(INVOKESPECIAL, &quot;java/lang/Object&quot;, &quot;&lt;init&gt;&quot;, &quot;()V&quot;);
+            methodVisitor.visitInsn(RETURN);
+            Label label1 = new Label();
+            methodVisitor.visitLabel(label1);
+            methodVisitor.visitLocalVariable(&quot;this&quot;, &quot;Lmoon5/fun/ShellCode;&quot;, null, label0, label1, 0);
+            methodVisitor.visitMaxs(1, 1);
+            methodVisitor.visitEnd();
+        }
+        {
+            methodVisitor = classWriter.visitMethod(ACC_STATIC, &quot;&lt;clinit&gt;&quot;, &quot;()V&quot;, null, null);
+            methodVisitor.visitCode();
+            Label label0 = new Label();
+            Label label1 = new Label();
+            Label label2 = new Label();
+            methodVisitor.visitTryCatchBlock(label0, label1, label2, &quot;java/io/IOException&quot;);
+            methodVisitor.visitLabel(label0);
+            methodVisitor.visitLineNumber(8, label0);
+            methodVisitor.visitMethodInsn(INVOKESTATIC, &quot;java/lang/Runtime&quot;, &quot;getRuntime&quot;, &quot;()Ljava/lang/Runtime;&quot;);
+            methodVisitor.visitLdcInsn(&quot;calc&quot;);
+            methodVisitor.visitMethodInsn(INVOKEVIRTUAL, &quot;java/lang/Runtime&quot;, &quot;exec&quot;, &quot;(Ljava/lang/String;)Ljava/lang/Process;&quot;);
+            methodVisitor.visitInsn(POP);
+            methodVisitor.visitLabel(label1);
+            methodVisitor.visitLineNumber(11, label1);
+            Label label3 = new Label();
+            methodVisitor.visitJumpInsn(GOTO, label3);
+            methodVisitor.visitLabel(label2);
+            methodVisitor.visitLineNumber(9, label2);
+            methodVisitor.visitFrame(Opcodes.F_SAME1, 0, null, 1, new Object[]{&quot;java/io/IOException&quot;});
+            methodVisitor.visitVarInsn(ASTORE, 0);
+            Label label4 = new Label();
+            methodVisitor.visitLabel(label4);
+            methodVisitor.visitLineNumber(10, label4);
+            methodVisitor.visitTypeInsn(NEW, &quot;java/lang/RuntimeException&quot;);
+            methodVisitor.visitInsn(DUP);
+            methodVisitor.visitVarInsn(ALOAD, 0);
+            methodVisitor.visitMethodInsn(INVOKESPECIAL, &quot;java/lang/RuntimeException&quot;, &quot;&lt;init&gt;&quot;, &quot;(Ljava/lang/Throwable;)V&quot;);
+            methodVisitor.visitInsn(ATHROW);
+            methodVisitor.visitLabel(label3);
+            methodVisitor.visitLineNumber(12, label3);
+            methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+            methodVisitor.visitInsn(RETURN);
+            methodVisitor.visitLocalVariable(&quot;e&quot;, &quot;Ljava/io/IOException;&quot;, null, label4, label3, 0);
+            methodVisitor.visitMaxs(3, 1);
+            methodVisitor.visitEnd();
+        }
+        classWriter.visitEnd();
+
+        return classWriter.toByteArray();
+    }</code></pre></figure>
+<h3 id="对比">对比<a class="anchor" href="#对比" aria-hidden="true">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">场景</th><th style="text-align:center">操作方式</th><th style="text-align:center">效果范围</th><th style="text-align:center">适用情况</th></tr></thead><tbody><tr><td style="text-align:center">打开模块包</td><td style="text-align:center">Module.implAddOpens</td><td style="text-align:center">当前 JVM 生命周期内，所有反射调用可用</td><td style="text-align:center">需要对目标包做大量反射操作</td></tr><tr><td style="text-align:center">直接 MethodHandle</td><td style="text-align:center">implLookup.findXxx</td><td style="text-align:center">单次方法调用</td><td style="text-align:center">精确调用某个内部方法</td></tr><tr><td style="text-align:center">字节码注入</td><td style="text-align:center">Lookup.defineClass</td><td style="text-align:center">在目标包内植入持久化类</td><td style="text-align:center">内存马注入、Agent 逻辑植入</td></tr></tbody></table></div>
+<h1 id="防御">防御<a class="anchor" href="#防御" aria-hidden="true">#</a></h1>
+<h2 id="jvm层面">JVM层面<a class="anchor" href="#jvm层面" aria-hidden="true">#</a></h2>
+<p>使用 <code>--limit-modules</code> 排除 <code>jdk.unsupported</code></p>
+<figure class="code-block" data-lang="text"><figcaption><span class="code-lang">text</span><button class="code-copy" type="button" aria-label="复制代码">复制</button></figcaption><pre><code class="language-text"> java --limit-modules java.base,java.logging,java.sql -jar app.jar</code></pre></figure>
+<p>如果应用不依赖 <code>sun.misc.Unsafe</code>（或可以替换为 <code>java.lang.invoke.VarHandle</code>），直接排除 <code>jdk.unsupported</code> 模块。此时 <code>Unsafe.class</code> 不可加载，利用链在第一步就断裂。</p>
+<p>sun.misc.Unsafe在JDK24中已被废弃</p>
+<h2 id="应用层面">应用层面<a class="anchor" href="#应用层面" aria-hidden="true">#</a></h2>
+<p><strong>RASP 检测</strong></p>
+<p>监控以下行为组合作为告警指标：</p>
+<ul><li>对 <code>sun.misc.Unsafe.theUnsafe</code> 字段的反射访问 </li><li><code>Unsafe.staticFieldOffset()</code> 的调用目标指向 <code>java.lang.invoke</code> 包内的字段 </li><li><code>Module.implAddOpens()</code> 的 MethodHandle 调用 </li></ul>
+<p><strong>Java Agent 监控</strong></p>
+<p>通过 Instrumentation API 对 <code>sun.misc.Unsafe.getObject()</code> 做字节码插桩，记录所有对 <code>MethodHandles.Lookup.class</code> 的内存读取操作。</p>
+  </div>
+  <div class="pager"><a class="pager-item prev" href="kmzt5pgx9b0a7or8.html"><span>← 更新一篇</span><b>Unsafe 反射Bypass</b></a><a class="pager-item next" href="pylcwfpyxhl35cdc.html"><span>更早一篇 →</span><b>FFM API之RASP绕过</b></a></div>
+</article>
+<aside class="toc-wrap"><div class="toc" id="toc"><p class="toc-title">本页目录</p><ul><li class="toc-l2"><a href="#方法句柄">方法句柄</a></li><li class="toc-l2"><a href="#访问模式位定义">访问模式位定义</a></li><li class="toc-l2"><a href="#impl_lookup">IMPL_LOOKUP</a></li><li class="toc-l3"><a href="#定义">定义</a></li><li class="toc-l3"><a href="#权限检查流程">权限检查流程</a></li><li class="toc-l3"><a href="#普通lookup的访问限制">普通lookup的访问限制</a></li><li class="toc-l2"><a href="#获取unsafe实例">获取Unsafe实例</a></li><li class="toc-l2"><a href="#从unsafe到impl_lookup">从Unsafe到IMPL_LOOKUP</a></li><li class="toc-l3"><a href="#原理拆解">原理拆解</a></li><li class="toc-l3"><a href="#代码实现">代码实现</a></li><li class="toc-l2"><a href="#利用impl_lookup突破模块边界">利用IMPL_LOOKUP突破模块边界</a></li><li class="toc-l3"><a href="#动态打开任意模块包">动态打开任意模块包</a></li><li class="toc-l3"><a href="#直接通过impl_lookup访问内存api">直接通过IMPL_LOOKUP访问内存API</a></li><li class="toc-l3"><a href="#运行时字节码注入">运行时字节码注入</a></li><li class="toc-l3"><a href="#对比">对比</a></li><li class="toc-l2"><a href="#jvm层面">JVM层面</a></li><li class="toc-l2"><a href="#应用层面">应用层面</a></li></ul><a class="toc-top" href="#top">↑ 回到顶部</a></div></aside>
+</main>
+<footer class="footer">
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,32 C240,4 420,56 700,34 C960,14 1180,54 1440,26 L1440,60 L0,60 Z"/></svg>
+  </div>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient></defs><path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/><path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/><circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/><circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/><path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg></span>
+      <div><b>月笔记</b><p>moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="../notes/index.html">全部笔记</a>
+      <a href="../about.html">关于本站</a>
+      <a href="https://www.yuque.com/jiangyueshi-xoot8/eptvim" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
+      <a href="../feed.xml">RSS</a>
+    </div>
+    <p class="footer-meta">© 2026 moon · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
+  </div>
+  <div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>
+</footer>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="search-modal" id="searchModal" hidden>
+  <div class="sm-backdrop" data-search-close></div>
+  <div class="sm-panel" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="sm-input-row">
+      <span class="sm-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></span>
+      <input id="searchInput" type="text" placeholder="搜索标题、分类或正文…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="sm-results" id="searchResults"></div>
+    <div class="sm-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span id="searchHint">全文检索</span></div>
+  </div>
+</div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
