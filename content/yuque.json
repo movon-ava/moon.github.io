@@ -1,0 +1,104 @@
+{
+  "name": "javaSec",
+  "description": "",
+  "owner": "moon",
+  "avatar": "https://cdn.nlark.com/yuque/0/2025/jpeg/anonymous/1747147231018-e9b2fd94-99cd-45b1-91fd-7e488773de85.jpeg",
+  "url": "https://www.yuque.com/jiangyueshi-xoot8/eptvim",
+  "namespace": "jiangyueshi-xoot8",
+  "book_slug": "eptvim",
+  "book_id": 75887649,
+  "doc_count": 84,
+  "skipped": [
+    {
+      "slug": "rhap84cpxoh50qzf",
+      "title": "利用链集合",
+      "reason": "请求失败: https://www.yuque.com/api/docs/rhap84cpxoh50qzf?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "qlqu1luysfl0yeip",
+      "title": "JavaSecLearning",
+      "reason": "请求失败: https://www.yuque.com/api/docs/qlqu1luysfl0yeip?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "ik7orknwwg9sbf6p",
+      "title": "工具集合",
+      "reason": "请求失败: https://www.yuque.com/api/docs/ik7orknwwg9sbf6p?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "kzzm0fwno0bvx1lf",
+      "title": "题目整理",
+      "reason": "请求失败: https://www.yuque.com/api/docs/kzzm0fwno0bvx1lf?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "eueq4t96ctg3fbwe",
+      "title": "2026 susctf online disk",
+      "reason": "请求失败: https://www.yuque.com/api/docs/eueq4t96ctg3fbwe?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "eixhitocoe669r99",
+      "title": "2026 0xGame spel",
+      "reason": "请求失败: https://www.yuque.com/api/docs/eixhitocoe669r99?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "mn3o6lrlr0xk0kos",
+      "title": "文件类",
+      "reason": "请求失败: https://www.yuque.com/api/docs/mn3o6lrlr0xk0kos?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "axgvm1ultg43gfy6",
+      "title": "spring",
+      "reason": "请求失败: https://www.yuque.com/api/docs/axgvm1ultg43gfy6?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "syub2gksgga9p2v4",
+      "title": "Java二次反序列化集合",
+      "reason": "请求失败: https://www.yuque.com/api/docs/syub2gksgga9p2v4?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "yl7lq0p4y0tyexkr",
+      "title": "利用特殊反序列化组件攻击原生反序列化入口（toString利用链）",
+      "reason": "请求失败: https://www.yuque.com/api/docs/yl7lq0p4y0tyexkr?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "bkxr7cp45wuggs4u",
+      "title": "Log4j2二次反序列化",
+      "reason": "请求失败: https://www.yuque.com/api/docs/bkxr7cp45wuggs4u?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "ynygqqtpbtwhnpqg",
+      "title": "PostgreSQL JDBC Driver RCE&任意文件写入漏洞【CVE-2022-21724",
+      "reason": "请求失败: https://www.yuque.com/api/docs/ynygqqtpbtwhnpqg?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "vqids4zowgk5nck4",
+      "title": "Rome反序列化",
+      "reason": "请求失败: https://www.yuque.com/api/docs/vqids4zowgk5nck4?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "tm0og9iztisqiyb3",
+      "title": "cc6",
+      "reason": "请求失败: https://www.yuque.com/api/docs/tm0og9iztisqiyb3?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 403: Forbidden"
+    },
+    {
+      "slug": "wzxzupqqygpkyxtv",
+      "title": "CodeQL入门",
+      "reason": "请求失败: https://www.yuque.com/api/docs/wzxzupqqygpkyxtv?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "ceir7btyw44ndtcr",
+      "title": "静态分析概念",
+      "reason": "请求失败: https://www.yuque.com/api/docs/ceir7btyw44ndtcr?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "ify1m9qaxdt4kbb4",
+      "title": "java审计调试方式",
+      "reason": "请求失败: https://www.yuque.com/api/docs/ify1m9qaxdt4kbb4?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    },
+    {
+      "slug": "fhx1bsqskeup6kl4",
+      "title": "契约锁远程代码执行漏洞分析",
+      "reason": "请求失败: https://www.yuque.com/api/docs/fhx1bsqskeup6kl4?book_id=75887649&merge_dynamic_data=false&mode=markdown\nHTTP Error 404: Not Found"
+    }
+  ],
+  "synced_at": "2026-11-28 19:35:50"
+}

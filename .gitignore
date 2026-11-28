@@ -1,0 +1,16 @@
+# 构建产物（由 build.py 生成，不提交）
+dist/
+
+# 语雀抓取缓存
+tools/.yuque-cache/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
