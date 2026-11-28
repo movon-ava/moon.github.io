@@ -1,4 +1,4 @@
-<#
+﻿<#
   月笔记 · 一键发布
   同步语雀 → 构建 dist → 推送 dist 到 gh-pages 分支（GitHub Pages 从该分支发布）
 
@@ -15,7 +15,7 @@ param(
   [string]$Branch = 'gh-pages'
 )
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $proj = $PSScriptRoot
 $env:PYTHONUTF8 = '1'
 
@@ -59,10 +59,10 @@ Copy-Item (Join-Path $proj 'dist\*') $stage -Recurse -Force
 
 Push-Location $stage
 try {
-  git init -q -b main
+  git init -q -b main 2>$null
   git config user.name  'moon'
   git config user.email 'weichaowangan@163.com'
-  git add -A
+  git add -A 2>$null
   git -c core.autocrlf=false commit -q -m ("发布：月笔记构建产物 " + (Get-Date -Format 'yyyy-MM-dd HH:mm'))
   git remote add origin $Remote
   git push --quiet --force origin "refs/heads/main:refs/heads/$Branch"
