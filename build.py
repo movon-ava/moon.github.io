@@ -30,9 +30,16 @@ FAVICON = (
     "data:image/svg+xml,"
     "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
     "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E"
-    "%3Cstop offset='0' stop-color='%235fe0f0'/%3E"
-    "%3Cstop offset='1' stop-color='%230a7f97'/%3E%3C/linearGradient%3E%3C/defs%3E"
-    "%3Cpath d='M16 3c5 7 9 11 9 15a9 9 0 1 1-18 0c0-4 4-8 9-15z' fill='url(%23g)'/%3E"
+    "%3Cstop offset='0' stop-color='%233aa9f0'/%3E"
+    "%3Cstop offset='1' stop-color='%23ff7fb0'/%3E%3C/linearGradient%3E%3C/defs%3E"
+    "%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E"
+    "%3Cpath d='M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z' fill='%23121a33'/%3E"
+    "%3Cpath d='M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z' fill='%23121a33'/%3E"
+    "%3Ccircle cx='13.1' cy='17.6' r='2.2' fill='%23fff'/%3E"
+    "%3Ccircle cx='18.9' cy='17.6' r='2.2' fill='%23fff'/%3E"
+    "%3Ccircle cx='13.1' cy='18.1' r='1.1' fill='%23121a33'/%3E"
+    "%3Ccircle cx='18.9' cy='18.1' r='1.1' fill='%23121a33'/%3E"
+    "%3Cpath d='M16 20.6l.9 1.1-.9 1.1-.9-1.1z' fill='%23ff9cc0'/%3E"
     "%3C/svg%3E"
 )
 
@@ -465,12 +472,111 @@ ICON_MOON = (
 LOGO = (
     '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">'
     '<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">'
-    '<stop offset="0" stop-color="#6fe4f2"/><stop offset="1" stop-color="#0a7f97"/>'
+    '<stop offset="0" stop-color="#3aa9f0"/><stop offset="1" stop-color="#ff7fb0"/>'
     "</linearGradient></defs>"
-    '<path d="M16 3c5 7 9 11 9 15a9 9 0 1 1-18 0c0-4 4-8 9-15z" fill="url(#lg)"/>'
-    '<path d="M11.5 17.5c0 2.6 1.9 4.6 4.3 4.9" stroke="rgba(255,255,255,.75)" '
-    'stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'
+    '<path d="M9.2 14 7.4 7.2l6.4 3.6zM22.8 14l1.8-6.8-6.4 3.6z" fill="url(#lg)"/>'
+    '<path d="M16 10.6c-4.8 0-7.9 3.2-7.9 7.3 0 4 3.5 6.7 7.9 6.7s7.9-2.7 7.9-6.7c0-4.1-3.1-7.3-7.9-7.3z" fill="url(#lg)"/>'
+    '<circle cx="13.1" cy="17.6" r="2.2" fill="#fff"/><circle cx="18.9" cy="17.6" r="2.2" fill="#fff"/>'
+    '<circle cx="13.1" cy="18.1" r="1.1" fill="#161d33"/><circle cx="18.9" cy="18.1" r="1.1" fill="#161d33"/>'
+    '<path d="M16 20.6l.9 1.1-.9 1.1-.9-1.1z" fill="#fff"/></svg>'
 )
+
+# 罗小黑风格的原创小黑猫插画（纯手写 SVG，无外部素材）
+CAT_HERO = """<div class="hero-cat" aria-hidden="true">
+  <svg class="cat" viewBox="0 0 220 244">
+    <defs>
+      <linearGradient id="fur" x1="0" y1="0" x2="0.85" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#11142a"/>
+      </linearGradient>
+      <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#8fd4ff" stop-opacity="0.5"/>
+        <stop offset="0.62" stop-color="#ffb6d4" stop-opacity="0.26"/>
+        <stop offset="1" stop-color="#ffb6d4" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="110" cy="138" r="104" fill="url(#halo)"/>
+    <ellipse cx="110" cy="228" rx="58" ry="9" fill="rgba(50,60,110,.16)"/>
+    <g class="cat-tail">
+      <path d="M164 198c27-3 40-24 33-43-5-15-23-18-31-6" fill="none"
+            stroke="url(#fur)" stroke-width="13" stroke-linecap="round"/>
+    </g>
+    <path d="M110 116c-31 0-53 27-53 60 0 27 23 40 53 40s53-13 53-40c0-33-22-60-53-60z" fill="url(#fur)"/>
+    <ellipse cx="84" cy="208" rx="16" ry="9" fill="#1a1f39"/>
+    <ellipse cx="136" cy="208" rx="16" ry="9" fill="#1a1f39"/>
+    <path d="M110 44c-27 0-46 20-46 45 0 24 20 38 46 38s46-14 46-38c0-25-19-45-46-45z" fill="url(#fur)"/>
+    <path d="M71 63 60 26l35 15z" fill="url(#fur)"/>
+    <path d="M149 63 160 26l-35 15z" fill="url(#fur)"/>
+    <path d="M74 59 68 36l22 9z" fill="#ff9cc0"/>
+    <path d="M146 59 152 36l-22 9z" fill="#ff9cc0"/>
+    <g class="cat-eyes">
+      <ellipse cx="91" cy="80" rx="12.5" ry="13.5" fill="#fff"/>
+      <ellipse cx="129" cy="80" rx="12.5" ry="13.5" fill="#fff"/>
+      <ellipse cx="91" cy="82" rx="7.6" ry="8.6" fill="#1b2038"/>
+      <ellipse cx="129" cy="82" rx="7.6" ry="8.6" fill="#1b2038"/>
+      <circle cx="94" cy="77" r="2.8" fill="#dff4ff"/>
+      <circle cx="132" cy="77" r="2.8" fill="#dff4ff"/>
+    </g>
+    <circle cx="68" cy="97" r="7.5" fill="#ff8fc0" opacity=".5"/>
+    <circle cx="152" cy="97" r="7.5" fill="#ff8fc0" opacity=".5"/>
+    <path d="M110 96l5 4.2-5 4.2-5-4.2z" fill="#ff7fb0"/>
+    <path d="M110 104c0 5-6.5 6-8.5 1.6M110 104c0 5 6.5 6 8.5 1.6"
+          fill="none" stroke="#41476b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M63 92H48M65 101l-14 4M157 92h15M155 101l14 4"
+          fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <g class="cat-sparkles">
+      <path class="sp s1" d="M186 60l2.4 7 7 2.4-7 2.4-2.4 7-2.4-7-7-2.4 7-2.4z" fill="#8fd4ff"/>
+      <path class="sp s2" d="M34 118l2 5.8 5.8 2-5.8 2-2 5.8-2-5.8-5.8-2 5.8-2z" fill="#ff9cc0"/>
+      <path class="sp s3" d="M172 178l1.6 4.6 4.6 1.6-4.6 1.6-1.6 4.6-1.6-4.6-4.6-1.6 4.6-1.6z" fill="#ffc2da"/>
+    </g>
+  </svg>
+  <span class="cat-bubble" id="catBubble">喵～</span>
+</div>"""
+
+FOOTER_CAT = """<div class="footer-cat" aria-hidden="true">
+  <svg viewBox="0 0 132 104">
+    <defs>
+      <linearGradient id="fcf" x1="0" y1="0" x2="0.8" y2="1">
+        <stop offset="0" stop-color="#2b3155"/><stop offset="1" stop-color="#12162c"/>
+      </linearGradient>
+    </defs>
+    <path d="M36 46 27 14l26 12z" fill="url(#fcf)"/>
+    <path d="M96 46 105 14 79 26z" fill="url(#fcf)"/>
+    <path d="M38 43 33 22l18 9z" fill="#ff9cc0"/>
+    <path d="M94 43 99 22 81 31z" fill="#ff9cc0"/>
+    <path d="M66 26c-24 0-41 17-41 38 0 21 18 34 41 34s41-13 41-34c0-21-17-38-41-38z" fill="url(#fcf)"/>
+    <g class="fc-eyes">
+      <ellipse cx="49" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="83" cy="60" rx="10.5" ry="11.5" fill="#fff"/>
+      <ellipse cx="49" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <ellipse cx="83" cy="62" rx="6.4" ry="7.4" fill="#1b2038"/>
+      <circle cx="51.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+      <circle cx="85.6" cy="57.4" r="2.3" fill="#dff4ff"/>
+    </g>
+    <circle cx="31" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <circle cx="101" cy="76" r="6" fill="#ff8fc0" opacity=".45"/>
+    <path d="M66 74l4.2 3.6-4.2 3.6-4.2-3.6z" fill="#ff7fb0"/>
+    <path d="M28 68H16M30 76l-11 3M104 68h12M102 76l11 3" fill="none" stroke="#4a5074" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+    <ellipse cx="82" cy="97" rx="12" ry="6" fill="#1a1f39"/>
+  </svg>
+</div>"""
+
+PAW = (
+    '<svg class="paw" viewBox="0 0 24 24" aria-hidden="true">'
+    '<ellipse cx="12" cy="15.6" rx="5.6" ry="4.8" fill="currentColor"/>'
+    '<ellipse cx="6" cy="9.4" rx="2.5" ry="3" fill="currentColor"/>'
+    '<ellipse cx="10.4" cy="6.4" rx="2.4" ry="2.9" fill="currentColor"/>'
+    '<ellipse cx="15.6" cy="6.4" rx="2.4" ry="2.9" fill="currentColor"/>'
+    '<ellipse cx="20" cy="9.4" rx="2.5" ry="3" fill="currentColor"/></svg>'
+)
+
+
+def paws(cls: str = "", n: int = 4) -> str:
+    return (
+        f'<div class="paws {cls}" aria-hidden="true">'
+        + "".join(PAW for _ in range(n))
+        + "</div>"
+    )
 
 
 def nav(root: str, active: str) -> str:
@@ -536,8 +642,8 @@ def shell(title: str, description: str, root: str, body: str, active: str, body_
 <meta property="og:site_name" content="{html.escape(SITE['title'])}">
 <meta property="og:url" content="{html.escape(canon)}">
 <link rel="canonical" href="{html.escape(canon)}">
-<meta name="theme-color" content="#eaf9fc" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#04161d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1128" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{FAVICON}">
 {THEME_HEAD}
 <link rel="stylesheet" href="{root}assets/style.css">
@@ -576,6 +682,7 @@ def footer(root: str) -> str:
     </div>
     <p class="footer-meta">© {year} {html.escape(SITE['author'])} · 由 <code>build.py</code> 生成 · 笔记同步自语雀</p>
   </div>
+  {FOOTER_CAT}
 </footer>"""
 
 
@@ -622,6 +729,16 @@ def build_index(posts: list[dict]) -> str:
 
     latest = "".join(post_card(p, "") for p in posts[:9])
 
+    line2 = hero.get("line2", "")
+    line2_html = f'<br><span class="grad">{html.escape(line2)}</span>' if line2 else ""
+    sub = hero.get("sub", "")
+    sub_html = f'<p class="hero-sub">{html.escape(sub)}</p>' if sub else ""
+    title_html = (
+        f'<span class="grad">{html.escape(hero["line1"])}</span>{line2_html}'
+        if line2
+        else f'<span class="grad">{html.escape(hero["line1"])}</span>'
+    )
+
     body = f"""<section class="hero">
   <div class="hero-bg" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
@@ -629,8 +746,8 @@ def build_index(posts: list[dict]) -> str:
   </div>
   <div class="hero-inner">
     <p class="hero-kicker"><span class="dot"></span>{html.escape(hero['kicker'])}</p>
-    <h1 class="hero-title">{html.escape(hero['line1'])}<br><span class="grad">{html.escape(hero['line2'])}</span></h1>
-    <p class="hero-sub">{html.escape(hero['sub'])}</p>
+    <h1 class="hero-title">{title_html}</h1>
+    {sub_html}
     <div class="hero-stats">
       <div><b>{len(posts)}</b><span>篇笔记</span></div>
       <div><b>{len(cats)}</b><span>个分类</span></div>
@@ -641,6 +758,8 @@ def build_index(posts: list[dict]) -> str:
       <a class="btn ghost" href="{SITE['yuque']}" target="_blank" rel="noopener noreferrer">语雀原站 ↗</a>
     </div>
   </div>
+  {CAT_HERO}
+  {paws("paws-hero", 4)}
   {WAVES}
 </section>
 
@@ -690,6 +809,7 @@ def build_notes(posts: list[dict]) -> str:
   <p class="eyebrow">archive</p>
   <h1>全部笔记</h1>
   <p class="lede">共 <b>{len(posts)}</b> 篇 · 同步自语雀知识库 · 按更新时间排序</p>
+  {paws("paws-page", 3)}
 </section>
 
 <section class="archive">
@@ -776,7 +896,7 @@ def build_about(posts: list[dict]) -> str:
     body = f"""<section class="page-head">
   <p class="eyebrow">about</p>
   <h1>关于这座小站</h1>
-  <p class="lede">水色系 · 纯静态 · 由笔记生成</p>
+  <p class="lede">水蓝 × 樱粉 · 纯静态 · 由笔记生成</p>
 </section>
 
 <section class="about">
@@ -807,11 +927,12 @@ def build_about(posts: list[dict]) -> str:
 
 
 def build_404() -> str:
-    body = """<section class="notfound">
+    body = f"""<section class="notfound">
   <p class="nf-code">404</p>
-  <h1>这片水域没有内容</h1>
-  <p>链接可能已经漂走了，试试从首页重新下水。</p>
-  <a class="btn primary" href="/">回到首页</a>
+  <h1>这一页被小黑瞬移走了</h1>
+  <p>链接可能已经漂走，回首页重新找找吧。</p>
+  <div class="cat-stand">{CAT_HERO}</div>
+  <a class="btn primary" href="">回到首页</a>
 </section>"""
     return shell("页面不存在", "页面不存在", "", body, "")
 

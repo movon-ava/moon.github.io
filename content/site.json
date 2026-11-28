@@ -1,15 +1,15 @@
 {
   "title": "月笔记",
-  "subtitle": "javaSec · security notes",
+  "subtitle": "moonlight · notes",
   "description": "moon 的 Java 安全学习笔记：反序列化、利用链、代码审计、内存马、RASP 与 Web 安全实战。",
   "author": "moon",
   "url": "https://movon-ava.github.io/moon.github.io",
   "github": "https://github.com/movon-ava",
   "yuque": "https://www.yuque.com/jiangyueshi-xoot8/eptvim",
   "hero": {
-    "kicker": "water · notes",
-    "line1": "把漏洞，",
-    "line2": "读成一片水色。",
-    "sub": "反序列化 · 利用链 · 代码审计 · 内存马 · RASP"
+    "kicker": "moonlight · notes",
+    "line1": "MoonLight",
+    "line2": "",
+    "sub": ""
   }
 }

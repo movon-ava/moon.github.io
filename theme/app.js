@@ -318,3 +318,54 @@
     if (key === "escape" && modal && !modal.hidden) closeSearch();
   });
 })();
+/* ---------- 罗小黑：小黑猫的互动 ---------- */
+(function () {
+  var cat = document.querySelector(".hero-cat");
+  if (!cat) return;
+  var bubble = document.getElementById("catBubble");
+  var lines = [
+    "喵～",
+    "瞬移！",
+    "这里的水色好看吗",
+    "看代码累了就歇会儿",
+    "喵喵喵？",
+    "抓到一只野生读者",
+    "别怕，我只是路过",
+    "点我干嘛，我又不会讲利用链"
+  ];
+  var index = -1;
+  var timer = null;
+
+  function speak() {
+    if (!bubble) return;
+    var next = index;
+    while (next === index && lines.length > 1) {
+      next = Math.floor(Math.random() * lines.length);
+    }
+    index = next;
+    bubble.textContent = lines[index];
+    cat.classList.add("talk");
+    clearTimeout(timer);
+    timer = setTimeout(function () { cat.classList.remove("talk"); }, 2200);
+  }
+
+  cat.addEventListener("click", function () {
+    cat.classList.remove("hop");
+    void cat.offsetWidth;
+    cat.classList.add("hop");
+    speak();
+    setTimeout(function () { cat.classList.remove("hop"); }, 640);
+  });
+
+  cat.addEventListener("mouseenter", speak);
+  cat.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      cat.click();
+    }
+  });
+
+  if (!cat.hasAttribute("tabindex")) cat.setAttribute("tabindex", "0");
+  cat.setAttribute("role", "button");
+  cat.setAttribute("aria-label", "和小黑打个招呼");
+})();
