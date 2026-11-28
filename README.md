@@ -1,12 +1,13 @@
 # 月笔记 · water notes
 
-把语雀知识库 [javaSec](https://www.yuque.com/jiangyueshi-xoot8/eptvim) 转成一个纯静态、水色系（aqua / watercolor）的个人博客，发布在 GitHub Pages 上。
+把语雀知识库 [javaSec](https://www.yuque.com/jiangyueshi-xoot8/eptvim) 转成一个纯静态、蓝粉男娘色系（water blue × sakura pink）的个人博客，发布在 GitHub Pages 上。
 
 - **线上地址**：<https://movon-ava.github.io/moon.github.io/>
 - **仓库**：<https://github.com/movon-ava/moon.github.io>（`main` 存源码，`gh-pages` 存构建产物）
 - **零依赖**：只用 Python 3 标准库，不需要 Node、npm、Jekyll、Hugo。
 - **内容来自语雀**：`tools/fetch_yuque.py` 抓取公开笔记的 Markdown 原文，`build.py` 渲染成 HTML。
-- **水色系 UI**：三层水波渐变背景 + 玻璃拟态卡片 + 上浮气泡 + 动态水位线；支持亮/暗色、移动端、打印。
+- **蓝粉双色 UI**：水蓝 × 樱粉渐变、三层水波背景 + 玻璃拟态卡片 + 上浮气泡；支持亮/暗色、移动端、打印。
+- **罗小黑元素**：手写 SVG 小黑猫（会眨眼 / 摇尾巴 / 浮空，点击说喵）、hero 与页脚的爪印、猫咪 logo 与 favicon、404 页的小黑插画。
 - **自带功能**：分类归档、标签筛选、站内搜索（⌘/Ctrl + K）、文章目录滚动高亮、代码块复制、阅读进度条、RSS、sitemap、404 页。
 
 ---
@@ -18,7 +19,7 @@ moon.github.io/
 ├─ build.py                    # 静态站点生成器（Markdown → HTML）
 ├─ publish.ps1                 # 一键同步 + 构建 + 发布到 gh-pages
 ├─ theme/                      # 主题源码，构建时复制到 dist/assets
-│  ├─ style.css                # 水色系样式
+│  ├─ style.css                # 蓝粉水色系样式（含小黑猫动画）
 │  └─ app.js                   # 主题切换 / 搜索 / 目录高亮 / 复制 / 动效
 ├─ content/
 │  ├─ site.json                # 站点文案与元信息（标题、作者、首页标语）
@@ -120,10 +121,10 @@ git push                    # 令牌必须带 workflow 权限，否则 GitHub �
   "github": "https://github.com/movon-ava",
   "yuque": "https://www.yuque.com/jiangyueshi-xoot8/eptvim",
   "hero": {
-    "kicker": "water · notes",
-    "line1": "把漏洞，",
-    "line2": "读成一片水色。",
-    "sub": "反序列化 · 利用链 · 代码审计 · 内存马 · RASP"
+    "kicker": "moonlight · notes",
+    "line1": "MoonLight",
+    "line2": "",
+    "sub": ""
   }
 }
 ```
@@ -152,4 +153,4 @@ git push                    # 令牌必须带 workflow 权限，否则 GitHub �
 
 ---
 
-主题：水色系 · 生成器：`build.py`（Python 标准库）· 内容：语雀 javaSec
+主题：蓝粉男娘色系 + 罗小黑 · 生成器：`build.py`（Python 标准库）· 内容：语雀 javaSec

@@ -157,9 +157,9 @@ body::before {
 }
 
 [data-theme="dark"] body::before {
-  opacity: 0.32;
-  background-image: radial-gradient(rgba(140, 232, 245, 0.2) 1px, transparent 1px);
-  background-size: 6px 6px;
+  opacity: 0.22;
+  background-image: radial-gradient(rgba(150, 190, 255, 0.16) 1px, transparent 1px);
+  background-size: 7px 7px;
   mix-blend-mode: normal;
 }
 
@@ -2254,11 +2254,13 @@ a:hover {
   right: auto;
 }
 
-.nf-code {
+.notfound .nf-code {
   background-image: linear-gradient(118deg, #2a7fc4, #7fd0ff 34%, #ff9dc4 66%, #f4568f);
   background-size: 180% auto;
   -webkit-background-clip: text;
   background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   animation: sheen 9s ease-in-out infinite;
 }
 
