@@ -1,7 +1,9 @@
 # 月笔记 · water notes
 
-把语雀知识库 [javaSec](https://www.yuque.com/jiangyueshi-xoot8/eptvim) 转成一个纯静态、水色系（aqua / watercolor）的个人博客，直接发布在 GitHub Pages 上。
+把语雀知识库 [javaSec](https://www.yuque.com/jiangyueshi-xoot8/eptvim) 转成一个纯静态、水色系（aqua / watercolor）的个人博客，发布在 GitHub Pages 上。
 
+- **线上地址**：<https://movon-ava.github.io/moon.github.io/>
+- **仓库**：<https://github.com/movon-ava/moon.github.io>（`main` 存源码，`gh-pages` 存构建产物）
 - **零依赖**：只用 Python 3 标准库，不需要 Node、npm、Jekyll、Hugo。
 - **内容来自语雀**：`tools/fetch_yuque.py` 抓取公开笔记的 Markdown 原文，`build.py` 渲染成 HTML。
 - **水色系 UI**：三层水波渐变背景 + 玻璃拟态卡片 + 上浮气泡 + 动态水位线；支持亮/暗色、移动端、打印。
@@ -12,19 +14,21 @@
 ## 目录结构
 
 ```
-blog/
-├─ build.py                 # 静态站点生成器（Markdown → HTML）
-├─ theme/                   # 主题源码，构建时复制到 dist/assets
-│  ├─ style.css             # 水色系样式（约 1900 行）
-│  └─ app.js                # 主题切换 / 搜索 / 目录高亮 / 复制 / 动效
+moon.github.io/
+├─ build.py                    # 静态站点生成器（Markdown → HTML）
+├─ publish.ps1                 # 一键同步 + 构建 + 发布到 gh-pages
+├─ theme/                      # 主题源码，构建时复制到 dist/assets
+│  ├─ style.css                # 水色系样式
+│  └─ app.js                   # 主题切换 / 搜索 / 目录高亮 / 复制 / 动效
 ├─ content/
-│  ├─ site.json             # 站点文案与元信息（标题、作者、首页标语）
-│  ├─ yuque.json            # 语雀目录快照（分类树 + 跳过列表）
-│  └─ posts/*.md            # 84 篇笔记，front matter 里带分类路径
+│  ├─ site.json                # 站点文案与元信息（标题、作者、首页标语）
+│  ├─ yuque.json               # 语雀目录快照（分类树 + 跳过列表）
+│  └─ posts/*.md               # 84 篇笔记，front matter 里带分类路径
 ├─ tools/
-│  └─ fetch_yuque.py        # 语雀抓取器（带本地缓存）
-├─ .github/workflows/pages.yml  # 推送到 main 后自动构建 + 发布
-└─ dist/                    # 构建产物（已 gitignore）
+│  └─ fetch_yuque.py           # 语雀抓取器（带本地缓存）
+├─ .github/workflows/
+│  └─ pages.yml.disabled       # 备用 Actions 工作流（需带 workflow 权限的令牌才能启用）
+└─ dist/                       # 构建产物（已 gitignore）
 ```
 
 ## 本地预览
@@ -42,7 +46,7 @@ cd dist && python -m http.server 8000
 
 ```
 ✓ 生成 84 篇笔记 · 13 个分类 · 884112 字
-✓ 输出目录: .../blog/dist
+✓ 输出目录: .../moon.github.io/dist
 ```
 
 ## 同步语雀笔记
@@ -72,15 +76,34 @@ yuque: https://www.yuque.com/...
 
 想手写文章也行：在 `content/posts/` 里新建 `.md`，文件名即 URL slug，`category` 决定归档分类。
 
-## 发布到 GitHub Pages
+## 发布 / 更新线上站点
 
-1. 在 GitHub 新建仓库，仓库名建议就用 **`<你的用户名>.github.io`**（例如 `jiangyueshi-xoot8.github.io`），这样站点直接挂在 `https://jiangyueshi-xoot8.github.io/`。
-2. 把本目录（`blog/` 里的全部文件）推到该仓库的 `main` 分支。
-3. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-4. 之后的每次 `git push` 都会触发 `.github/workflows/pages.yml`：抓语雀 → 构建 → 发布。
-   工作流里还留了一个每天 04:00 的定时任务，语雀有新笔记时会自动更新站点。
+当前线上用的是 **`gh-pages` 分支（Deploy from a branch）**：`main` 存源码，`gh-pages` 只放 `dist/` 的构建产物。
 
-> 站点内部链接全部是**相对路径**，所以放到子路径仓库（例如 `https://name.github.io/blog/`）也能正常访问；只需把 `content/site.json` 里的 `url` 改成实际地址，RSS / sitemap 才是对的。
+一条命令完成「同步语雀 → 构建 → 发布」：
+
+```powershell
+.\publish.ps1            # 同步 + 构建 + 推 gh-pages
+.\publish.ps1 -NoSync    # 不抓语雀，只用现有 Markdown 重建
+.\publish.ps1 -NoPush    # 只本地构建，不推送
+```
+
+推送使用 Windows 凭据管理器里已保存的 GitHub 令牌。脚本把 `dist/` 复制到临时目录，做成一次独立提交后 `force push` 到 `gh-pages`（该分支只有一个提交，属正常现象），Pages 约 30~60 秒后生效。
+
+> 站点内部链接全部是**相对路径**，所以放在子路径仓库（`https://movon-ava.github.io/moon.github.io/`）也能正常访问；`content/site.json` 里的 `url` 决定 RSS / sitemap / canonical 里的绝对地址。
+
+### 想切回 GitHub Actions 自动构建？
+
+`.github/workflows/pages.yml.disabled` 已经写好（push main / 手动 / 每天 20:00 UTC 同步语雀）。启用条件：令牌带 `workflow` 权限（classic PAT 勾 `repo` + `workflow`，或把 fine-grained PAT 的 **Workflows** 权限设为 *Read and write*）。
+
+```powershell
+Rename-Item .github/workflows/pages.yml.disabled pages.yml
+git add .github/workflows/pages.yml
+git commit -m "CI：恢复 Actions 自动构建"
+git push                    # 令牌必须带 workflow 权限，否则 GitHub 会拒收
+```
+
+然后到 **Settings → Pages → Source** 选 **GitHub Actions**。
 
 ## 定制
 
@@ -92,8 +115,8 @@ yuque: https://www.yuque.com/...
   "subtitle": "javaSec · security notes",
   "description": "站点描述（会写进 meta / RSS）",
   "author": "moon",
-  "url": "https://jiangyueshi-xoot8.github.io",
-  "github": "https://github.com/jiangyueshi-xoot8",
+  "url": "https://movon-ava.github.io/moon.github.io",
+  "github": "https://github.com/movon-ava",
   "yuque": "https://www.yuque.com/jiangyueshi-xoot8/eptvim",
   "hero": {
     "kicker": "water · notes",

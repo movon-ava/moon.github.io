@@ -1,0 +1,66 @@
+name: Deploy blog to GitHub Pages
+
+# 备用工作流：当前仓库使用的令牌没有 `workflow` 权限，无法推送 .yml 到仓库，
+# 因此线上走的是 `gh-pages` 分支 + publish.ps1（见 README）。
+# 拿到带 workflow 权限的令牌后，把本文件重命名为 pages.yml 并推送，即可切回自动构建。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # 每天 20:00 UTC（北京时间 04:00）同步一次语雀笔记
+    - cron: "0 20 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 同步语雀笔记（失败则回退到仓库内的 Markdown 快照）
+        continue-on-error: true
+        env:
+          PYTHONUTF8: "1"
+        run: python tools/fetch_yuque.py
+
+      - name: 生成静态站点
+        env:
+          PYTHONUTF8: "1"
+        run: python build.py
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: 上传产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
