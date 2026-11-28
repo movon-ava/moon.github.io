@@ -519,9 +519,10 @@ def search_modal() -> str:
 </div>"""
 
 
-def shell(title: str, description: str, root: str, body: str, active: str, body_class: str = "") -> str:
+def shell(title: str, description: str, root: str, body: str, active: str, body_class: str = "", path: str = "") -> str:
     full_title = title if title == SITE["title"] else f"{title} · {SITE['title']}"
     site_json = json.dumps({"title": SITE["title"]}, ensure_ascii=False)
+    canon = SITE["url"].rstrip("/") + "/" + path.lstrip("/")
     return f"""<!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
@@ -533,6 +534,8 @@ def shell(title: str, description: str, root: str, body: str, active: str, body_
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{html.escape(SITE['title'])}">
+<meta property="og:url" content="{html.escape(canon)}">
+<link rel="canonical" href="{html.escape(canon)}">
 <meta name="theme-color" content="#eaf9fc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#04161d" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{FAVICON}">
@@ -703,7 +706,7 @@ def build_notes(posts: list[dict]) -> str:
   </div>
   <p class="empty-hint" id="noteEmpty" hidden>没有匹配的笔记，换个关键词试试。</p>
 </section>"""
-    return shell("全部笔记", f"{SITE['title']} 的全部笔记归档，共 {len(posts)} 篇。", "../", body, "notes")
+    return shell("全部笔记", f"{SITE['title']} 的全部笔记归档，共 {len(posts)} 篇。", "../", body, "notes", path="notes/index.html")
 
 
 def build_post(post: dict, posts: list[dict]) -> str:
@@ -759,7 +762,7 @@ def build_post(post: dict, posts: list[dict]) -> str:
   {''.join(pager)}
 </article>
 {toc_block}"""
-    return shell(post["title"], post["excerpt"], "../", body, "notes", "page-post")
+    return shell(post["title"], post["excerpt"], "../", body, "notes", "page-post", path=f"notes/{post['slug']}.html")
 
 
 def build_about(posts: list[dict]) -> str:
@@ -800,7 +803,7 @@ def build_about(posts: list[dict]) -> str:
     <div class="tags">{cat_tags}</div>
   </div>
 </section>"""
-    return shell("关于本站", "关于本站与作者，以及笔记的写作与发布流程。", "../", body, "about")
+    return shell("关于本站", "关于本站与作者，以及笔记的写作与发布流程。", "../", body, "about", path="about.html")
 
 
 def build_404() -> str:
