@@ -26,8 +26,8 @@ moon.github.io/
 │  └─ posts/*.md               # 84 篇笔记，front matter 里带分类路径
 ├─ tools/
 │  └─ fetch_yuque.py           # 语雀抓取器（带本地缓存）
-├─ .github/workflows/
-│  └─ pages.yml.disabled       # 备用 Actions 工作流（需带 workflow 权限的令牌才能启用）
+├─ ci/
+│  └─ pages.yml.example        # 备用 Actions 工作流（需带 workflow 权限的令牌才能启用）
 └─ dist/                       # 构建产物（已 gitignore）
 ```
 
@@ -94,10 +94,11 @@ yuque: https://www.yuque.com/...
 
 ### 想切回 GitHub Actions 自动构建？
 
-`.github/workflows/pages.yml.disabled` 已经写好（push main / 手动 / 每天 20:00 UTC 同步语雀）。启用条件：令牌带 `workflow` 权限（classic PAT 勾 `repo` + `workflow`，或把 fine-grained PAT 的 **Workflows** 权限设为 *Read and write*）。
+`ci/pages.yml.example` 已经写好（push main / 手动 / 每天 20:00 UTC 同步语雀）。启用条件：令牌带 `workflow` 权限（classic PAT 勾 `repo` + `workflow`，或把 fine-grained PAT 的 **Workflows** 权限设为 *Read and write*）。
 
 ```powershell
-Rename-Item .github/workflows/pages.yml.disabled pages.yml
+New-Item -ItemType Directory .github/workflows -Force
+Copy-Item ci/pages.yml.example .github/workflows/pages.yml
 git add .github/workflows/pages.yml
 git commit -m "CI：恢复 Actions 自动构建"
 git push                    # 令牌必须带 workflow 权限，否则 GitHub 会拒收
